@@ -1,0 +1,65 @@
+﻿DANH SACH ICON HT2 - nhan tu GOI_GIAO_ICON_REVIT_2111 luc 20261123_163116 (tools\nhan-icon.ps1). Ten dung trong Icons\gan_lenh.txt.
+
+
+HVAC — `png\hvac\`
+  hvac_ong_gio           Ống gió chữ nhật: bích TDC (góc bích + bu lông), gân tăng cứng, gân chữ X, miệng ống  ->  Vẽ/bốc ống gió chữ nhật
+  hvac_ong_tron          Ống gió tròn xoắn có bích tròn  ->  Ống gió tròn
+  hvac_cut               Cút cong chữ nhật (radius bend) có lá hướng dòng  ->  Cút / phụ kiện
+  hvac_van_vcd           Van gió VCD, tay khóa đỏ  ->  Van gió, damper
+  hvac_tag               Đoạn ống có tag vàng, leader đứng rồi gập 90°  ->  Gắn tag ống gió
+  hvac_dim               Ống chia đoạn bích TDC, dim cam 1110–1110  ->  Dim / chia ống
+  hvac_noi_tdc           Mối nối bích TDC: 2 bích, gioăng, kẹp TDC chữ C, góc bích + bu lông  ->  Kiểu nối TDC
+  hvac_noi_bich_v        Nối bích V thép góc đen, hàng bu lông dọc cạnh  ->  Kiểu nối bích V
+  hvac_noi_nep_c         Nối nẹp C / S&D, không bích nhô  ->  Kiểu nối nẹp C
+  hvac_ong_mem           Ống gió mềm nhôm uốn 90°, đai siết vào cổ tròn  ->  Ống mềm
+  hvac_khop_noi_mem      Khớp nối mềm vải bạt giữa 2 bích  ->  Khớp nối mềm / chống rung
+  hvac_mg_vuong          Miệng gió khuếch tán vuông 4 hướng  ->  Miệng gió cấp
+  hvac_mg_slot           Miệng gió slot 2 khe + plenum  ->  Miệng gió slot
+  hvac_mg_louver         Miệng gió louver / hồi  ->  Miệng gió hồi, louver
+  hvac_hop_gio           Hộp gió cổ bên + ống mềm + miệng gió  ->  Hộp gió / plenum box
+  hvac_kl_excel          Ống gió → bảng tính Excel xanh  ->  Bốc khối lượng ra Excel
+  hvac_kl_gop            Ống + cút gom về nhãn Σ cam  ->  Combine / gộp khối lượng
+  hvac_kl_stt            Ống chia đoạn, nhãn số 1-2-3  ->  Đánh STT ống
+  hvac_kl_dien_tich      Ống + tấm tôn khai triển xanh, nhãn m²  ->  Tính diện tích tôn
+
+Điện — `png\dien\`
+  dien_mang_cap          Máng cáp đục lỗ, nắp, tấm nối bu lông, cáp màu  ->  Máng cáp
+  dien_thang_cap         Thang cáp thanh C, bậc ngang, cáp CXV  ->  Thang cáp
+  dien_ong_luon_day      Ống luồn dây + hộp nối + dây ra  ->  Ống luồn dây / conduit
+  dien_tu_dien           Tủ điện trong nhà (ô kính, đèn báo), thang cáp xuống nóc tủ  ->  Tủ điện / thiết bị điện
+
+Cấp thoát nước — `png\nuoc\`
+  nuoc_ong_ppr           Ống PPR cấp nước (cyan) + măng sông trắng  ->  Ống cấp nước
+  nuoc_cut90_ppr         Cút 90° PPR trắng, 2 nhánh ống cyan nằm ngang  ->  Cút / phụ kiện cấp nước
+  nuoc_van_ppr           Van bi PPR trắng, tay gạt đỏ, ống cyan 2 bên  ->  Van cấp nước
+  nuoc_ong_upvc          Ống uPVC thoát nước (vàng) + đầu nong trắng  ->  Ống thoát nước
+  nuoc_chech_y_upvc      Chếch Y 45° uPVC trắng, 3 đầu ống vàng  ->  Chếch / tê thoát nước
+  nuoc_loi45_upvc        Lơi 45° uPVC trắng, 2 đầu ống vàng  ->  Lơi / cút 45 thoát nước
+
+PCCC — `png\pccc\`
+  pccc_ong_thep          Ống thép đỏ nối khớp nối rãnh (grooved)  ->  Ống chữa cháy
+  pccc_sprinkler         Ống nhánh → co ren 90° → đầu phun quay xuống  ->  Đầu phun sprinkler
+  pccc_tu_chua_chay      Tủ chữa cháy: ô kính, cuộn vòi, van góc, lăng phun  ->  Tủ / họng chữa cháy
+  pccc_binh_chua_chay    Bình chữa cháy đỏ, nhãn, đồng hồ, vòi  ->  Bình chữa cháy
+
+Kiểu kết nối phụ kiện tiêu chuẩn — `png\ket_noi\`
+  ket_noi_ren            Măng sông ren, lộ vòng ren 2 bên  ->  Threaded
+  ket_noi_han            Hàn đối đầu, đường hàn vảy cá  ->  Butt weld
+  ket_noi_han_long       Socket + mối hàn góc quanh miệng  ->  Socket weld
+  ket_noi_bich           2 bích tròn, gioăng, vòng bu lông  ->  Flanged
+  ket_noi_ranh           Khớp nối rãnh, 2 tai bu lông  ->  Grooved
+  ket_noi_ep             Đầu ép inox (vành gioăng O ép lục giác)  ->  Press-fit
+  ket_noi_han_nhiet      PPR: socket trắng, gờ nhựa chảy  ->  Fusion (PPR)
+  ket_noi_ong_tron_khau  Ống gió tròn nối khâu, đinh tán  ->  Ống gió tròn: slip coupling
+  ket_noi_ong_tron_bich  Ống gió tròn nối bích tròn, bu lông  ->  Ống gió tròn: flanged
+
+Giá đỡ treo ngang — `png\gia_do\` (23/11)
+  hvac_gia_do            Ống gió chữ nhật + trapeze V  ->  Nút "Đặt giá đỡ" (thay bản cũ)
+  gia_do_ong_gio_tron    Ống gió tròn + đai treo  ->  Vùng / tooltip ống gió tròn
+  gia_do_ong_nuoc        Ống nước + quang treo  ->  Vùng ống nước
+  gia_do_chung           Nhiều ống trên 1 thanh V, cùm U  ->  Giá V chung nhiều ống
+  gia_do_mang_cap        Máng cáp + trapeze V  ->  Vùng máng cáp
+
+Hệ thống — `png\he_thong\`
+  he_ket_qua             Bảng kẹp, tick xanh, mũi tên vòng cam  ->  Kết quả lần trước
+  he_nhat_ky             Sổ gáy lò xo bìa xanh, đồng hồ cam  ->  Nhật ký

@@ -1,0 +1,21 @@
+ICON RIBBON HT2 — NHẬN TỪ PHIÊN VẼ ICON ("Tạo icon tool 3D trong Revit", thư mục ICON_REVIT)
+Anh 21/11: "anh chốt icon nào, HT2 lấy icon đó tích hợp vào tool, đúng tính năng".
+
+ĐƯỜNG NHẬN (kết nối 2 phiên):
+  1. Anh chốt icon bên phiên vẽ icon → phiên đó xuất GÓI: ICON_REVIT\GOI_GIAO_ICON_REVIT_<ngày>\png\<hệ>\<tên>_16|_16_hd|_32|_32_hd|_tooltip.png
+     + DOC_TRUOC.md (bảng: tên | nội dung | gợi ý gắn cho lệnh).
+  2. Chạy:  powershell -ExecutionPolicy Bypass -File tools\nhan-icon.ps1 -Cai
+     → sao lưu bộ cũ (SAO_LUU\ICON_<giờ>), chép icon mới / đổi (so mã băm), icon bị bỏ khỏi gói → 0_CHO_XOA (không xoá),
+       kiểm đủ 5 cỡ, viết DANH_SACH_ICON.txt, build 2024, thử giao diện trong Revit 2024, cài lại bản 2024 (anh chốt: chỉ 2024 tới khi anh cho làm bản khác).
+  3. Gắn icon cho lệnh: sửa Icons\gan_lenh.txt (<tên lớp lệnh> = <tên icon>) → build lại. Không sửa mã.
+
+ĐANG CÓ (21/11 11:08, gói GOI_GIAO_ICON_REVIT_2111): 33 icon × 5 cỡ, nhúng trong HT2.Revit.dll
+  hvac\ 19 (ống gió, ống tròn, cút, van VCD, tag, dim, nối TDC / bích V / nẹp C, ống mềm, khớp nối mềm, miệng gió vuông / slot / louver,
+            hộp gió, KL Excel, gộp KL, STT, diện tích tôn)   dien\ 4   nuoc\ 6   pccc\ 4    — chi tiết: DANH_SACH_ICON.txt
+ĐANG GẮN (gan_lenh.txt):
+  Đổi kiểu ống gió  → hvac_noi_tdc  (lệnh đổi KIỂU NỐI C / TDC / V theo cạnh lớn)
+  Bảng kiểu ống     → hvac_dim      (kiểu nối + dài đốt theo cỡ ống)
+  Kết quả lần trước, Nhật ký → gói chưa có icon hệ thống → icon chữ (KQ / NK)
+  Đặt giá đỡ ống gió → hvac_gia_do (22/11, vẽ riêng ngoài gói 2111: ống trên thanh V, 2 ty lên sàn; script ICON_REVIT\v3\icons_gd\gia_do.ps1)
+Icon chưa có lệnh (miệng gió, KL Excel, STT, nước, PCCC, điện…) nằm sẵn trong DLL: viết lệnh mới chỉ cần thêm 1 dòng gan_lenh.txt.
+Nạp: Khung\BieuTuong.Gan (PngBitmapDecoder giữ DPI; màn > 100 % dùng bản _hd; ảnh 256 px làm tooltip + ảnh đầu cửa sổ kết quả).

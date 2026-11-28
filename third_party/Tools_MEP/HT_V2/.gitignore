@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+build-log/
+cai/
+SAO_LUU/
+0_CHO_XOA/
+kiem_thu/
+tham_khao/*.rfa
