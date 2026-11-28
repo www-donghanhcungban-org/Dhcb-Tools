@@ -1,0 +1,23 @@
+HTTools - BỘ CÔNG CỤ MEP CHO AUTOCAD
+=====================================
+Dùng cho AutoCAD 2020 trở lên (Windows 64-bit), kể cả AutoCAD 2025/2026/2027.
+
+CÀI ĐẶT
+  1. Lưu bản vẽ, đóng AutoCAD.
+  2. Chạy CAI_DAT.bat (nằm cạnh thư mục HTTools.bundle).
+     Hoặc chép tay thư mục HTTools.bundle vào  %APPDATA%\Autodesk\ApplicationPlugins\
+  3. Mở AutoCAD. KHÔNG cần gõ lệnh: ribbon có thêm 2 tab: HT_Home (tiện ích) và HT_MEP (theo hệ)
+       HT_Home: Bốc khối lượng | STT tuyến | Truy tìm | Sửa nhanh | Chữ & số | Xuất | Tiện ích
+     Nếu AutoCAD hỏi có tin cậy (load) HTTools không -> chọn "Always Load".
+
+DÙNG
+  - Bấm menu chọn lệnh, làm theo câu hỏi trên dòng lệnh. Esc = huỷ, Ctrl+Z = hoàn tác.
+  - HT_Home > Tiện ích > Cài đặt: tỷ lệ bản vẽ (1/100...), chiều cao chữ, đơn vị bản vẽ (mm/cm/m).
+  - HT_Home > Tiện ích (bấm mũi tên dưới tên panel) > Hướng dẫn: bảng mô tả mọi lệnh.
+  - Tab bị mất (đổi workspace...): gõ HT_NAPMENU. Muốn menu trên thanh menubar: gõ HT_GIAODIEN.
+
+GỠ BỎ
+  1. Trong AutoCAD gõ HT_GOMENU.
+  2. Đóng AutoCAD, xoá thư mục %APPDATA%\Autodesk\ApplicationPlugins\HTTools.bundle
+
+CÀI ĐẶT + NHẬT KÝ LỖI: %APPDATA%\HTTools  (settings.txt, log.txt, HTTools.cuix)

@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HT2.Revit: lớp Revit MỎNG của HT v2 (khung chạy lệnh + lệnh). Luật nghiệp vụ nằm ở HT2.Core.
+    Build:  dotnet build -c Release -p:RevitVersion=2024   (2022/2024 = net48, 2026 = net8.0-windows)
+    Chỉ dùng Revit API + HT2.Core, không thư viện ngoài (tránh xung đột DLL với add-in khác).
+    Mã thử / lệnh DEV KHÔNG đặt ở đây (để dự án riêng), bản giao cho người dùng không mang theo.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>HT2.Revit</AssemblyName>
+    <RootNamespace>HT2.Revit</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>2.0.0</Version>
+    <Product>HT v2 cho Revit $(RevitVersion)</Product>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\..\bin\$(RevitVersion)\</OutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- CS0168/CS0219: biến khai báo mà không dùng (thường là catch (Exception ex) bỏ lơ ex) => lỗi build. -->
+    <WarningsAsErrors>$(WarningsAsErrors);CS0168;CS0219;CS1998</WarningsAsErrors>
+    <NoWarn>$(NoWarn);NU1701;MSB3270;MSB3277;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RevitVersion)' &lt; '2025'">
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RevitVersion)' &gt;= '2025'">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2024'">$(DefineConstants);R24PLUS</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2025'">$(DefineConstants);R25PLUS</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Chỉ 3 bản này có sẵn trong bộ nhớ NuGet của máy (máy có thể không có mạng). -->
+  <PropertyGroup>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2022'">2022.1.80</RevitApiVersion>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2024'">2024.3.60</RevitApiVersion>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2026'">2026.4.10</RevitApiVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- HT2.Core build MỘT lần (netstandard2.0), không nhân theo RevitVersion. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HT2.Core\HT2.Core.csproj" GlobalPropertiesToRemove="RevitVersion" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)'=='net48'">
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+
+  <!-- Icon ribbon (gói ICON_REVIT 21/11, xem Icons\00_DOC_TRUOC.txt): nhúng PNG, tên tài nguyên phẳng HT2.Icons.<tên>.png -->
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\**\*.png" LogicalName="HT2.Icons.%(Filename)%(Extension)" />
+    <!-- lệnh → icon (sửa tệp này để đổi icon, không sửa mã) -->
+    <EmbeddedResource Include="Icons\gan_lenh.txt" LogicalName="HT2.GanIcon.txt" />
+    <!-- hình minh hoạ hộp thoại (gói ICON_REVIT\...\minh_hoa, 480×270 DIP @192 dpi) — ngoài Icons\ + tiền tố riêng: nhan-icon.ps1 không coi là icon
+         bị bỏ, bộ thử icon (5 cỡ / DIP) không kiểm; nạp bằng BieuTuong.NapMinhHoa -->
+    <EmbeddedResource Include="MinhHoa\*.png" LogicalName="HT2.MinhHoa.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Bộ family giá đỡ HT2 (thu_vien\<năm>\HT2_GD_*.rfa, dựng bằng bộ thử ThuFamilyGiaDo) → bin\<năm>\Families; cai-dat.ps1 chép theo -->
+  <ItemGroup>
+    <!-- bỏ tệp sao lưu Revit tự tạo khi SaveAs (HT2_GD_x.0001.rfa) -->
+    <None Include="..\..\thu_vien\$(RevitVersion)\HT2_GD_*.rfa" Exclude="..\..\thu_vien\$(RevitVersion)\*.0*.rfa" Link="Families\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Bộ thử trong Revit (DLL riêng, không giao cho người dùng) được gọi lệnh qua đúng khung. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="HT2.Revit.Thu" />
+  </ItemGroup>
+
+</Project>

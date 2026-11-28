@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HT2.Revit.Thu: BỘ THỬ CHẠY TRONG REVIT (DLL riêng, KHÔNG cài cho người dùng).
+    Chỉ hiện panel "HT2 THỬ" khi Revit được mở với biến môi trường HT2_THU=1 (lượt thử trên file test, đúng luật máy).
+    Build ra bin\<năm>_thu để cai-dat.ps1 không bao giờ chép nhầm.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>HT2.Revit.Thu</AssemblyName>
+    <RootNamespace>HT2.Revit.Thu</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\..\bin\$(RevitVersion)_thu\</OutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <WarningsAsErrors>$(WarningsAsErrors);CS0168;CS0219;CS1998</WarningsAsErrors>
+    <NoWarn>$(NoWarn);NU1701;MSB3270;MSB3277;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RevitVersion)' &lt; '2025'">
+    <TargetFramework>net48</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RevitVersion)' &gt;= '2025'">
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2024'">$(DefineConstants);R24PLUS</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2025'">$(DefineConstants);R25PLUS</DefineConstants>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2022'">2022.1.80</RevitApiVersion>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2024'">2024.3.60</RevitApiVersion>
+    <RevitApiVersion Condition="'$(RevitVersion)'=='2026'">2026.4.10</RevitApiVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HT2.Revit\HT2.Revit.csproj" />
+    <ProjectReference Include="..\HT2.Core\HT2.Core.csproj" GlobalPropertiesToRemove="RevitVersion" />
+  </ItemGroup>
+
+</Project>

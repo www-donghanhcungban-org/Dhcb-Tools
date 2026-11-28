@@ -16,6 +16,7 @@ Thành phần bên thứ ba
   (IFC2X3, IFC4, IFC4X3_ADD2 — buildingSMART International) bằng IfcOpenShell (scripts/gen-ifc-schema.py).
   Lược đồ IFC thuộc buildingSMART International; IfcOpenShell giữ giấy phép riêng của nó
   (LGPL-3.0) và không được phân phối kèm repo.
+- third_party/Tools_MEP: mã nguồn Tools_MEP của vohuutai01ak-cpu, giấy phép MIT (third_party/Tools_MEP/LICENSE), chép tham chiếu, không nằm trong solution.
 - Gói NuGet/pip (AutoCAD.NET, Nice3point.Revit.Api.*, Newtonsoft.Json, xunit, pytest, …) không được chép vào repo; mỗi gói giữ
   giấy phép riêng khi restore/cài.
 

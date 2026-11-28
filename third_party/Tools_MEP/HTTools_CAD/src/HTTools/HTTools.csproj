@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HTTools - bộ công cụ MEP cho AutoCAD (viết mới hoàn toàn).
+    net8.0-windows : AutoCAD 2025, 2026 (kể cả bản cập nhật chạy .NET 10), 2027
+    net48          : AutoCAD 2020 - 2024
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-windows;net48</TargetFrameworks>
+    <AssemblyName>HTTools</AssemblyName>
+    <RootNamespace>HTTools</RootNamespace>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>1.2.0</Version>
+    <FileVersion>1.2.0.0</FileVersion>
+    <Product>HTTools</Product>
+    <Company>HTTools</Company>
+    <Copyright>Copyright (c) 2026 HTTools</Copyright>
+    <Description>HTTools - bộ công cụ MEP cho AutoCAD</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <SatelliteResourceLanguages>none</SatelliteResourceLanguages>
+    <!-- WPF: tab ribbon (AdWindows) + icon vẽ bằng code -->
+    <UseWPF>true</UseWPF>
+    <NoWarn>$(NoWarn);MSB3277;NU1701;NU1510;CA1416;CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)'=='net8.0-windows'">
+    <PackageReference Include="AutoCAD.NET" Version="25.0.1" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)'=='net48'">
+    <PackageReference Include="AutoCAD.NET" Version="23.1.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+</Project>

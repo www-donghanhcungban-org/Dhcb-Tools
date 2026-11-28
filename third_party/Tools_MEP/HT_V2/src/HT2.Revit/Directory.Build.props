@@ -1,0 +1,8 @@
+<Project>
+  <!-- Mỗi phiên bản Revit dùng thư mục obj riêng: build lần lượt 2022 / 2024 / 2026 không đè tệp restore của nhau. -->
+  <PropertyGroup>
+    <RevitVersion Condition="'$(RevitVersion)'==''">2024</RevitVersion>
+    <BaseIntermediateOutputPath>obj\$(RevitVersion)\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>
