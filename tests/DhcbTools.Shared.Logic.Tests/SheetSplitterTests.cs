@@ -19,6 +19,7 @@ public class SheetSplitterTests
         var s = Run(396, new Sec("A", new[] { "x", "x" }), new Sec("B", new[] { "y" }));
         Assert.Single(s);
         Assert.Equal("[A], x, x, [B], y", Draw(s));
+        Assert.Equal("B", s[0][^1].Section.Name);
     }
 
     [Fact]

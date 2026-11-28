@@ -117,4 +117,23 @@ public class CommandReportTests
         Assert.Equal("2 phần tử", r.Lines[0].Text);
         Assert.Equal(new long[] { 1, 2 }, r.Lines[0].Ids.ToArray());
     }
+
+    [Fact]
+    public void Ten_lenh_thong_tin_va_dang_chuoi()
+    {
+        var r = new CommandReport("Thử");
+        r.Rename("Đổi tên");
+        r.AddInfo("Bảng kiểu ống: dự án A");
+        r.RegisterInputs(new long[] { 7, 8 });
+        var a = r.Done("Ống 1", new long[] { 7 });
+        var b = r.Failed("Ống 2", "rời", new long[] { 8 });
+        Assert.Equal("Đổi tên", r.CommandName);
+        Assert.Equal(new[] { "Bảng kiểu ống: dự án A" }, r.Info);
+        Assert.Equal(2, r.InputCount);
+        Assert.Equal("Ống 1", a.ToString());
+        Assert.Equal("Ống 2 — rời", b.ToString());
+        r.Close();
+        Assert.Throws<InvalidOperationException>(() => r.Rename("x"));
+        Assert.Throws<InvalidOperationException>(() => r.AddInfo("x"));
+    }
 }
