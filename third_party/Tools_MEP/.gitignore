@@ -1,9 +1,0 @@
-[Bb]in/
-[Oo]bj/
-.vs/
-*.user
-TestResults/
-build-log/
-dist/
-cai/
-cai-dat.log

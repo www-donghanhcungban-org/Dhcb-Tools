@@ -1,6 +1,6 @@
 # Nhập về từ Tools_MEP (2026-11-28)
 
-Đã chép `third_party/Tools_MEP` (MIT). Phần chạy được và đã kiểm: **HT2.Core + 398 test đạt**.
+Đã khảo sát repo https://github.com/vohuutai01ak-cpu/Tools_MEP (MIT, commit `Add HTTools CAD and HT V2 source`, 2026-11-28): HT2.Core chạy 398/398 test. **Không chép mã nguồn về repo** — chỉ port ý tưởng bằng mã viết riêng (đã làm: `CommandReport`, `SheetSplitter`).
 
 ## Phần hay nhất, nên port vào `DhcbTools.Shared.Logic`
 1. **`Luat/ChiaDot`** — chia đốt ống gió có *vùng cấm mối nối* (miệng tap ± đệm), dung sai 10 mm, mốc chuẩn TDC 1110 / C-V 1180 (trùng quy ước skill `boc-khoi-luong-ong-gio`). Đối chiếu với bộ chia đốt hiện có trước khi thay.
