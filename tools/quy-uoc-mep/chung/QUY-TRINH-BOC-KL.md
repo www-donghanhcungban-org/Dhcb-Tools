@@ -130,6 +130,26 @@ Bản vẽ đổi sau B5 thì `cong --giao` báo **BẢN VẼ ĐÃ ĐỔI**. Khi
 2. Làm lại các bước liên quan cho hệ đó, ghi lại bằng `xong` (bản ghi cũ bị thay).
 3. Đóng dấu lại ở B5.
 
+## 5a. Checklist trong file Excel
+
+Bảng khối lượng xuất ra Excel có cột **Kiểm tra** (J) và cột **Căn cứ / việc cần người kiểm tra** (K):
+
+- **Dấu tick xanh** chỉ cho dòng 100% chính xác: đã có đối chiếu **độc lập** khớp tuyệt đối, và cột K ghi căn cứ.
+- **Dòng tô vàng, không tick** là mọi dòng còn lại; cột K nói rõ cần kiểm gì. Người kiểm xong chọn dấu tick ở cột J
+  thì dòng tự hết vàng (định dạng có điều kiện), không phải tô tay.
+
+Tiêu chí được tick (mặc định, không chắc thì không tick):
+
+| Loại dòng | Được tick khi |
+|---|---|
+| Đếm block (giá treo, co, rắc co) | Số đếm khớp giữa bản gốc và bản nhân bản, kể cả block lồng; vị trí khớp hình học (nằm trên tim ống, cỡ trùng bề rộng cặp nét); không trùng vị trí |
+| Chiều dài ống | Có hai phương pháp độc lập (đo hình học và cộng dim/tag) lệch trong ngưỡng, và không còn nét lẻ chưa ghép cặp |
+| Tê, chuyển hướng nhận bằng hình học | Đã xem ảnh **từng** vị trí |
+| Bảo ôn, vật liệu, kiểu nối, hãng | Chỉ khi bản vẽ hoặc thuyết minh ghi rõ; nếu không thì để trống ô và để vàng |
+
+Đo hình học một mình (một phương pháp) thì **không** được tick xanh, dù số trông hợp lý.
+Script: `checklist_excel.py` (đọc file khai JSON đặt ngoài repo, sửa tại chỗ từng ô, không tạo lại file).
+
 ## 6. Điều dự án có thể chỉnh
 
 - Thứ tự nhóm trong `nhom_boc` (khai theo hệ).

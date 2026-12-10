@@ -93,6 +93,8 @@ python tools\quy-uoc-mep\quy_uoc_mep.py cong --du-an D:\DuAn\AVIO-TB\du-an.json 
 
 Quy trình đầy đủ, các lệnh `xong`, `xong-nhom` và danh sách bẫy: `chung/QUY-TRINH-BOC-KL.md`.
 
+`checklist_excel.py` thêm cột Kiểm tra vào bảng Excel: dòng đã đối chiếu 100% tick xanh, còn lại tô vàng chờ người xác nhận.
+
 ## Thư viện HVAC bên ngoài
 
 Thư viện block HVAC bên thứ ba (4 file DWG, 2021) được đọc để lấy **tên** và chú giải, đưa vào

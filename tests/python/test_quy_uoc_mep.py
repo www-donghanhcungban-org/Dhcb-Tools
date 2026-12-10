@@ -339,6 +339,15 @@ class CongKiemTests(unittest.TestCase):
             self.assertEqual(q.main(["xong-nhom", "--du-an", self.f, "--he", "OG", "--nhom", "A"]), 1)
 
 
+class ChecklistExcelTests(unittest.TestCase):
+    def test_tom_tat_va_chu_thich(self):
+        import checklist_excel as c  # noqa: E402
+        dong = [{"dat": True}, {"dat": False}, {}]
+        self.assertEqual(c.tom_tat(dong), (1, 3))
+        self.assertIn("1/3 dòng", c.chu_thich(dong))
+        self.assertIn("2 dòng cần người kiểm tra", c.chu_thich(dong))
+
+
 class CliTests(unittest.TestCase):
     def test_tao_gop_kiem(self):
         with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()),                 contextlib.redirect_stderr(io.StringIO()):
