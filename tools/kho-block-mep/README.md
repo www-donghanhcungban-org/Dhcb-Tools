@@ -115,6 +115,10 @@ python tools\kho-block-mep\nhan_dien_phu_kien.py --long --apply
 python tools\kho-block-mep\nhan_dien_phu_kien.py --undo nhat-ky-phu-kien.json
 ```
 
+Quy tắc riêng của từng dự án (tên layer nguồn, block đặt tên khác) ghi trong `du-an.json`, rồi chạy với
+`--du-an <du-an.json>`; cách tạo và cú pháp ghi đè ở `../quy-uoc-mep/README.md`. Cuối lần chạy thử, script liệt kê
+tên block chưa phân loại kèm gợi ý theo `../quy-uoc-mep/chung/thu-vien-hvac.json`.
+
 Lớp nào có `?` là chưa xác định được: kiểm tra bằng mắt trước khi `--apply`.
 
 `--long` cũng quét cả các cụm vô danh `A$C…` (cụm quạt, hộp gió…). Phụ kiện nằm trong các cụm đó cũng được đếm,

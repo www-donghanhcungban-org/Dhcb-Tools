@@ -6,6 +6,7 @@ Chạy trên Windows, AutoCAD đang mở bản vẽ cần xử lý (pywin32):
     python nhan_dien_phu_kien.py --long     # tính cả block lồng trong block khác
     python nhan_dien_phu_kien.py --apply    # đổi layer thật, ghi nhật ký để hoàn tác
     python nhan_dien_phu_kien.py --undo nhat-ky.json
+    python nhan_dien_phu_kien.py --du-an D:/DuAn/X/du-an.json   # quy tắc chung + phần riêng của dự án
 
 Quy tắc đọc từ quy-tac.json cùng thư mục; giải thích quy tắc ở README.md.
 """
@@ -191,6 +192,25 @@ def dam_bao_layer(doc, ten, mau):
         return lay
 
 
+def goi_y_chua_phan_loai(chua, toi_da=25):
+    """In các tên block chưa phân loại kèm gợi ý theo thư viện từ vựng (nếu có)."""
+    if not chua:
+        return
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quy-uoc-mep"))
+        import quy_uoc_mep
+        goi_y = quy_uoc_mep.goi_y_ten
+    except ImportError:
+        goi_y = None
+    print("\nBlock chưa phân loại (%d tên, hiện %d tên nhiều nhất):" % (len(chua), min(toi_da, len(chua))))
+    for ten, n in chua.most_common(toi_da):
+        r = goi_y(ten) if goi_y else None
+        gy = ""
+        if r:
+            gy = "  -> gợi ý: %s (%s)" % ((r["he"] + "-PK-" + r["loai"]) if r.get("loai") else r["nhom"], r["mo_ta"])
+        print("  %5d  %s%s" % (n, ten[:60], gy))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--apply", action="store_true", help="đổi layer thật")
@@ -198,6 +218,7 @@ def main(argv=None):
     ap.add_argument("--undo", metavar="NHAT_KY", help="trả layer cũ theo nhật ký")
     ap.add_argument("--nhat-ky", default="nhat-ky-phu-kien.json", help="file nhật ký khi --apply")
     ap.add_argument("--quy-tac", default=os.path.join(HERE, "quy-tac.json"))
+    ap.add_argument("--du-an", help="du-an.json của dự án (xem tools/quy-uoc-mep); thắng --quy-tac")
     a = ap.parse_args(argv)
     _, client = _com()
     doc = client.GetActiveObject("AutoCAD.Application").ActiveDocument
@@ -208,11 +229,17 @@ def main(argv=None):
             R(setattr, e, "Layer", x["cu"])
         print("Đã trả", len(log), "đối tượng về layer cũ.")
         return 0
-    qt = json.load(open(a.quy_tac, encoding="utf8"))
+    if a.du_an:
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "quy-uoc-mep"))
+        import quy_uoc_mep
+        qt = quy_uoc_mep.gop_quy_tac(a.du_an)
+    else:
+        qt = json.load(open(a.quy_tac, encoding="utf8"))
     pl = PhanLoai(doc, qt)
     ms = G(doc, "ModelSpace")
     doan = doan_ong(ms, qt)
     viec = []  # (đối tượng, handle, layer cũ, layer mới, vị trí)
+    chua = collections.Counter()  # tên block chưa phân loại được
 
     def quet(cont, noi, he_mac_dinh=None):
         cho = []
@@ -225,6 +252,8 @@ def main(argv=None):
             moi = pl(G(e, "Name"), G(e, "EffectiveName"), he)
             if moi:
                 cho.append((e, G(e, "Handle"), G(e, "Layer"), moi, noi))
+            else:
+                chua[G(e, "EffectiveName")] += 1
         return cho
 
     viec += quet(ms, "ms")
@@ -246,6 +275,7 @@ def main(argv=None):
     chua_ro = [m for m in dem if "?" in m]
     if chua_ro:
         print("Chưa xác định:", ", ".join(chua_ro), "- kiểm tra bằng mắt trước khi --apply.")
+    goi_y_chua_phan_loai(chua)
     if not a.apply:
         print("(Chạy thử, chưa đổi gì. Thêm --apply để đổi layer.)")
         return 0
