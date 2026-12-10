@@ -2,6 +2,7 @@
 
     python quy_uoc_mep.py tao --ma AVIO-TB --dich D:\\DuAn\\AVIO-TB [--che-do ke-thua|sao-chep]
     python quy_uoc_mep.py gop --du-an D:\\DuAn\\AVIO-TB\\du-an.json     # in quy tắc nhận diện sau khi gộp
+    python quy_uoc_mep.py tien-do|xong|xong-nhom|cong ...                 # cổng kiểm trước khi bóc (QUY-TRINH-BOC-KL.md)
     python quy_uoc_mep.py kiem [--du-an D:\\DuAn\\AVIO-TB\\du-an.json]  # kiểm tên hệ, tên layer, khóa lạ
 
 Không cần AutoCAD; chỉ dùng thư viện chuẩn (Python >= 3.9). Giải thích ở README.md cùng thư mục.
@@ -9,6 +10,7 @@ Không cần AutoCAD; chỉ dùng thư viện chuẩn (Python >= 3.9). Giải th
 import argparse
 import copy
 import datetime
+import glob
 import hashlib
 import json
 import os
@@ -21,9 +23,11 @@ CHUNG = os.path.join(GOC, "chung")
 QUY_TAC_CHUNG = os.path.join(os.path.dirname(GOC), "kho-block-mep", "quy-tac.json")
 MAU = os.path.join(GOC, "mau")
 THU_VIEN = os.path.join(CHUNG, "thu-vien-hvac.json")
-FILE_CHUNG = ("QUY-UOC.md", "he-thong.json", "loai-phu-kien.json")
+FILE_CHUNG = ("QUY-UOC.md", "QUY-TRINH-BOC-KL.md", "he-thong.json", "loai-phu-kien.json",
+              "thu-vien-hvac.json", "quy-trinh-boc.json")
+FILE_TIEN_DO = "tien-do-boc.json"
 KHOA_DU_AN = {"_ghi_chu", "ma_du_an", "ten", "ke_thua", "he_thong_dung", "cao_do_tang",
-              "quy_uoc_rieng", "ghi_de"}
+              "quy_uoc_rieng", "ghi_de", "dwg", "nhom_boc"}
 KHOA_GHI_DE = {"quy_tac", "he_thong", "loai"}
 
 
@@ -90,7 +94,8 @@ def bo_chung(du_an=None, du_an_path=None):
             quy_tac = snap if os.path.isfile(snap) else QUY_TAC_CHUNG
     return {"thu_muc": thu_muc, "quy_tac": quy_tac,
             "he_thong": os.path.join(thu_muc, "he-thong.json"),
-            "loai": os.path.join(thu_muc, "loai-phu-kien.json")}
+            "loai": os.path.join(thu_muc, "loai-phu-kien.json"),
+            "quy_trinh": os.path.join(thu_muc, "quy-trinh-boc.json")}
 
 
 def tai_du_an(path):
@@ -144,6 +149,8 @@ def kiem(du_an_path=None):
             loi.append("loại '%s' sai mẫu tên" % ma)
         if not v.get("ten") or not v.get("dvt"):
             loi.append("loại %s thiếu ten hoặc dvt" % ma)
+    if os.path.isfile(chung["quy_trinh"]):
+        loi += kiem_quy_trinh(doc_json(chung["quy_trinh"]))
     if os.path.isfile(THU_VIEN):
         for i, r in enumerate(doc_json(THU_VIEN)["ten_block"]):
             try:
@@ -170,6 +177,9 @@ def kiem(du_an_path=None):
         for ma in du_an.get("he_thong_dung") or []:
             if ma not in he:
                 loi.append("du-an.json: hệ '%s' không có trong he-thong.json" % ma)
+        for ma in (du_an.get("nhom_boc") or {}):
+            if not ma.startswith("_") and ma not in (du_an.get("he_thong_dung") or []):
+                loi.append("du-an.json: nhom_boc có hệ '%s' không nằm trong he_thong_dung" % ma)
         gd = du_an.get("ghi_de") or {}
         for k in gd:
             if k not in KHOA_GHI_DE and not k.startswith("_"):
@@ -237,6 +247,344 @@ def tao_du_an(ma, dich, che_do="ke-thua", cho_phep_trong_repo=False, ten=None, h
     return ghi
 
 
+# ---------------------------------------------------------------- cổng kiểm trước khi bóc
+
+def sha256_tep(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for khoi in iter(lambda: f.read(1 << 20), b""):
+            h.update(khoi)
+    return h.hexdigest()
+
+
+def _so(v):
+    """Chuỗi -> số nếu được (giữ nguyên nếu không)."""
+    if isinstance(v, (int, float)):
+        return v
+    try:
+        f = float(str(v).replace(",", "."))
+    except ValueError:
+        return v
+    return int(f) if f == int(f) else f
+
+
+def doc_quy_trinh(du_an_path=None):
+    chung = bo_chung(*(tai_du_an(du_an_path) if du_an_path else (None, None)))
+    return doc_json(chung["quy_trinh"])
+
+
+def duong_dan_tien_do(du_an_path):
+    return os.path.join(os.path.dirname(os.path.abspath(du_an_path)), FILE_TIEN_DO)
+
+
+def tai_tien_do(du_an_path):
+    f = duong_dan_tien_do(du_an_path)
+    if os.path.isfile(f):
+        return doc_json(f)
+    return {"he": {}, "chung": {}, "dwg": {}}
+
+
+def khoi_tao_tien_do(du_an_path, dwg=None):
+    """Tạo (hoặc cập nhật) file tiến độ; ghi đường dẫn bản vẽ nếu có."""
+    td = tai_tien_do(du_an_path)
+    if dwg:
+        if not os.path.isfile(dwg):
+            raise ValueError("không thấy bản vẽ '%s'" % dwg)
+        td["dwg"] = {"duong_dan": os.path.abspath(dwg)}
+    ghi_json(duong_dan_tien_do(du_an_path), td)
+    return td
+
+
+def _ban_ghi(td, he, spec):
+    if spec["pham_vi"] == "chung":
+        return td.setdefault("chung", {})
+    return td.setdefault("he", {}).setdefault(he, {})
+
+
+def _tra(td, he, ref, so_lieu):
+    """Giá trị của một toán hạng: số hằng, khóa trong số liệu bước này, hoặc 'Bn.khóa' của bước khác."""
+    if isinstance(ref, (int, float)):
+        return ref
+    if ref in so_lieu:
+        return _so(so_lieu[ref])
+    if "." in ref:
+        b, k = ref.split(".", 1)
+        for kho in (td.get("he", {}).get(he, {}), td.get("chung", {})):
+            if b in kho and k in kho[b].get("so_lieu", {}):
+                return _so(kho[b]["so_lieu"][k])
+    return _so(ref)
+
+
+def _so_sanh(a, op, b):
+    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+        return op == "==" and a == b
+    return {"==": a == b, "<=": a <= b, ">=": a >= b, "<": a < b, ">": a > b}[op]
+
+
+def kiem_ban_ghi(spec, ban_ghi, td, he, thu_muc):
+    """Lỗi của một bản ghi bước so với yêu cầu (rỗng là đạt). Kiểm lại file ảnh còn nguyên."""
+    loi = []
+    sl = ban_ghi.get("so_lieu", {})
+    for k in spec.get("so_lieu", []):
+        if k not in sl or sl[k] == "":
+            loi.append("%s: thiếu số liệu '%s'" % (spec["id"], k))
+    if loi:
+        return loi
+    for dc in spec.get("doi_chieu", []):
+        a, b = _tra(td, he, dc["a"], sl), _tra(td, he, dc["b"], sl)
+        if not _so_sanh(a, dc["op"], b):
+            if dc.get("hoac_ghi_chu") and (ban_ghi.get("ghi_chu") or "").strip():
+                continue
+            loi.append("%s: %s %s %s không đạt (%s %s %s)%s" % (
+                spec["id"], dc["a"], dc["op"], dc["b"], a, dc["op"], b,
+                "; ghi lý do vào --ghi-chu nếu chấp nhận" if dc.get("hoac_ghi_chu") else ""))
+    anh = ban_ghi.get("anh", [])
+    yc = spec.get("anh", {})
+    can = yc.get("toi_thieu", 0)
+    if yc.get("theo"):
+        n = _tra(td, he, yc["theo"], sl)
+        can = int(n * yc.get("he_so", 1)) if isinstance(n, (int, float)) else 0
+    if len(anh) < can:
+        loi.append("%s: cần ít nhất %d ảnh bằng chứng, mới có %d" % (spec["id"], can, len(anh)))
+    for a in anh:
+        p = a["duong_dan"] if os.path.isabs(a["duong_dan"]) else os.path.join(thu_muc, a["duong_dan"])
+        if not os.path.isfile(p):
+            loi.append("%s: ảnh '%s' không còn" % (spec["id"], a["duong_dan"]))
+        elif sha256_tep(p) != a["sha256"]:
+            loi.append("%s: ảnh '%s' đã bị thay sau khi ghi" % (spec["id"], a["duong_dan"]))
+    if spec.get("chu_ky") and not (ban_ghi.get("nguoi") or "").strip():
+        loi.append("%s: cần tên người xác nhận (--nguoi)" % spec["id"])
+    return loi
+
+
+def _them_anh(thu_muc, ds):
+    out = []
+    mo_rong = []
+    for p in ds or []:  # PowerShell không tự mở rộng dấu * cho chương trình ngoài
+        mo_rong += sorted(glob.glob(p)) if any(c in p for c in "*?") else [p]
+    for p in mo_rong:
+        full = p if os.path.isabs(p) else os.path.join(os.getcwd(), p)
+        if not os.path.isfile(full) or os.path.getsize(full) == 0:
+            raise ValueError("ảnh '%s' không có hoặc rỗng" % p)
+        try:
+            rel = os.path.relpath(full, thu_muc)
+        except ValueError:  # khác ổ đĩa
+            rel = full
+        out.append({"duong_dan": rel, "sha256": sha256_tep(full)})
+    return out
+
+
+def _tim_buoc(qt, ma):
+    for s in qt["buoc"]:
+        if s["id"] == ma:
+            return s
+    raise ValueError("không có bước '%s' (có: %s)" % (ma, ", ".join(s["id"] for s in qt["buoc"])))
+
+
+def _dung_he(he, du_an, qt):
+    ds = du_an.get("he_thong_dung") or []
+    if he not in ds:
+        raise ValueError("hệ '%s' không nằm trong he_thong_dung của dự án (%s)" % (he, ", ".join(ds)))
+
+
+def cac_buoc_truoc(qt, ma):
+    """Các bước phải xong trước bước `ma`, theo thứ tự quy trình."""
+    ids = [s["id"] for s in qt["buoc"]]
+    return ids[:ids.index(ma)]
+
+
+def kiem_cong(du_an_path, he, buoc, giao=False):
+    """Cổng kiểm: danh sách lỗi cản việc làm `buoc` cho hệ `he` (rỗng là được qua).
+
+    giao=True là cổng giao khối lượng: mọi bước đã xong và bản vẽ chưa đổi từ lúc xác nhận (B5).
+    """
+    du_an = doc_json(du_an_path)
+    qt = doc_quy_trinh(du_an_path)
+    _dung_he(he, du_an, qt)
+    td = tai_tien_do(du_an_path)
+    thu_muc = os.path.dirname(os.path.abspath(du_an_path))
+    loi = []
+    dich = qt["buoc"][-1]["id"] if giao else buoc
+    truoc = [s["id"] for s in qt["buoc"]] if giao else cac_buoc_truoc(qt, buoc)
+    for ma in truoc:
+        spec = _tim_buoc(qt, ma)
+        br = _ban_ghi(td, he, spec).get(ma)
+        if not br or not br.get("xong"):
+            loi.append("%s chưa xong: %s" % (ma, spec["ten"]))
+            continue
+        loi += kiem_ban_ghi(spec, br, td, he, thu_muc)
+        if spec.get("theo_nhom"):
+            loi += _loi_nhom(du_an, td, he, spec, thu_muc, can_xong=True)
+    if giao and not loi:
+        br = td["he"][he][dich]
+        duong = (td.get("dwg") or {}).get("duong_dan") or du_an.get("dwg")
+        if not duong or not os.path.isfile(duong):
+            loi.append("không đọc được bản vẽ để so dấu SHA-256 (khai --dwg ở lệnh tien-do)")
+        elif br.get("dwg_sha256") != sha256_tep(duong):
+            loi.append("BẢN VẼ ĐÃ ĐỔI sau khi xác nhận %s; phải kiểm lại các bước liên quan" % dich)
+    return loi
+
+
+def _loi_nhom(du_an, td, he, spec, thu_muc, can_xong):
+    ds = (du_an.get("nhom_boc") or {}).get(he) or []
+    loi = []
+    if not ds:
+        return ["%s: du-an.json chưa khai nhom_boc cho hệ %s" % (spec["id"], he)]
+    nh = td.get("he", {}).get(he, {}).get("nhom", {})
+    dang_thieu = False
+    for ten in ds:
+        r = nh.get(ten)
+        if not r or not r.get("xong"):
+            dang_thieu = True
+            if can_xong:
+                loi.append("%s: nhóm %s chưa bóc xong" % (spec["id"], ten))
+        elif dang_thieu:
+            loi.append("%s: nhóm %s bóc trước khi xong nhóm đứng trước" % (spec["id"], ten))
+    return loi
+
+
+def ghi_nhom(du_an_path, he, nhom, so_lieu, anh=None, ghi_chu="", nguoi=""):
+    """Ghi một nhóm của B4 là đã bóc xong. Trả về danh sách lỗi (rỗng là đã ghi)."""
+    du_an = doc_json(du_an_path)
+    qt = doc_quy_trinh(du_an_path)
+    _dung_he(he, du_an, qt)
+    ds = (du_an.get("nhom_boc") or {}).get(he) or []
+    if nhom not in ds:
+        raise ValueError("nhóm '%s' không có trong nhom_boc[%s] (%s)" % (nhom, he, ", ".join(ds) or "chưa khai"))
+    loi = kiem_cong(du_an_path, he, "B4")
+    if loi:
+        return ["chưa được bóc: " + x for x in loi]
+    td = tai_tien_do(du_an_path)
+    thu_muc = os.path.dirname(os.path.abspath(du_an_path))
+    nh = td.setdefault("he", {}).setdefault(he, {}).setdefault("nhom", {})
+    for ten in ds[:ds.index(nhom)]:
+        if not nh.get(ten, {}).get("xong"):
+            return ["phải bóc xong nhóm %s trước nhóm %s" % (ten, nhom)]
+    for k in ("tong", "don_vi", "so_dong", "da_danh_dau"):
+        if k not in so_lieu or so_lieu[k] == "":
+            return ["thiếu số liệu '%s'" % k]
+    anh_ghi = _them_anh(thu_muc, anh)
+    if not anh_ghi:
+        return ["cần ít nhất 1 ảnh bằng chứng (ảnh nhóm đã tô màu 'đã bóc')"]
+    nh[nhom] = {"xong": True, "ngay": datetime.date.today().isoformat(), "so_lieu": so_lieu,
+                "anh": anh_ghi, "ghi_chu": ghi_chu, "nguoi": nguoi}
+    ghi_json(duong_dan_tien_do(du_an_path), td)
+    return []
+
+
+def ghi_buoc(du_an_path, he, buoc, so_lieu, anh=None, ghi_chu="", nguoi=""):
+    """Ghi một bước là đã xong, nếu đủ số liệu và bằng chứng. Trả về danh sách lỗi (rỗng là đã ghi)."""
+    du_an = doc_json(du_an_path)
+    qt = doc_quy_trinh(du_an_path)
+    spec = _tim_buoc(qt, buoc)
+    if spec["pham_vi"] == "he":
+        _dung_he(he, du_an, qt)
+    loi = kiem_cong(du_an_path, he or "", buoc) if spec["pham_vi"] == "he" else _loi_buoc_truoc_chung(du_an_path, qt, buoc)
+    if loi:
+        return ["chưa được làm bước %s: %s" % (buoc, x) for x in loi]
+    td = tai_tien_do(du_an_path)
+    thu_muc = os.path.dirname(os.path.abspath(du_an_path))
+    br = {"xong": True, "ngay": datetime.date.today().isoformat(), "so_lieu": so_lieu,
+          "anh": _them_anh(thu_muc, anh), "ghi_chu": ghi_chu, "nguoi": nguoi}
+    duong = (td.get("dwg") or {}).get("duong_dan") or du_an.get("dwg")
+    if duong and os.path.isfile(duong):
+        br["dwg_sha256"] = sha256_tep(duong)
+    loi = kiem_ban_ghi(spec, br, td, he, thu_muc)
+    if not loi and spec.get("theo_nhom"):
+        loi = _loi_nhom(du_an, td, he, spec, thu_muc, can_xong=True)
+    if loi:
+        return loi
+    _ban_ghi(td, he, spec)[buoc] = br
+    ghi_json(duong_dan_tien_do(du_an_path), td)
+    return []
+
+
+def _loi_buoc_truoc_chung(du_an_path, qt, buoc):
+    td = tai_tien_do(du_an_path)
+    thu_muc = os.path.dirname(os.path.abspath(du_an_path))
+    loi = []
+    for ma in cac_buoc_truoc(qt, buoc):
+        spec = _tim_buoc(qt, ma)
+        if spec["pham_vi"] != "chung":
+            continue
+        br = td.get("chung", {}).get(ma)
+        if not br or not br.get("xong"):
+            loi.append("%s chưa xong: %s" % (ma, spec["ten"]))
+        else:
+            loi += kiem_ban_ghi(spec, br, td, "", thu_muc)
+    return loi
+
+
+def bang_tien_do(du_an_path):
+    """Bảng tiến độ dạng chữ: mỗi hệ một dòng, mỗi bước một ô (v = xong, . = chưa)."""
+    du_an = doc_json(du_an_path)
+    qt = doc_quy_trinh(du_an_path)
+    td = tai_tien_do(du_an_path)
+    ids = [s["id"] for s in qt["buoc"]]
+    dong = ["%-6s %s" % ("Hệ", "  ".join(ids))]
+    b0 = td.get("chung", {}).get("B0", {}).get("xong")
+    for he in du_an.get("he_thong_dung") or []:
+        o = []
+        for s in qt["buoc"]:
+            kho = td.get("chung", {}) if s["pham_vi"] == "chung" else td.get("he", {}).get(he, {})
+            o.append(" v" if kho.get(s["id"], {}).get("xong") else " .")
+        dong.append("%-6s %s" % (he, " ".join(o)))
+    dong.append("(B0 dùng chung: %s)" % ("xong" if b0 else "chưa"))
+    return "\n".join(dong)
+
+
+def _doc_so_lieu(ds):
+    out = {}
+    for x in ds or []:
+        if "=" not in x:
+            raise ValueError("số liệu phải dạng khoá=giá_trị, gặp '%s'" % x)
+        k, v = x.split("=", 1)
+        out[k.strip()] = _so(v.strip())
+    return out
+
+
+def kiem_quy_trinh(qt):
+    """Lỗi cấu trúc của quy-trinh-boc.json."""
+    loi = []
+    ids = [s["id"] for s in qt.get("buoc", [])]
+    if len(set(ids)) != len(ids):
+        loi.append("quy-trinh-boc: id bước bị trùng")
+    for s in qt.get("buoc", []):
+        for k in ("id", "ten", "pham_vi", "viec"):
+            if k not in s:
+                loi.append("quy-trinh-boc: bước %s thiếu '%s'" % (s.get("id", "?"), k))
+        if s.get("pham_vi") not in ("chung", "he"):
+            loi.append("quy-trinh-boc: %s có pham_vi lạ" % s.get("id"))
+        for dc in s.get("doi_chieu", []):
+            if dc.get("op") not in qt.get("doi_chieu_toan_tu", []):
+                loi.append("quy-trinh-boc: %s có toán tử lạ '%s'" % (s.get("id"), dc.get("op")))
+    return loi
+
+
+def _lenh_cong(a):
+    try:
+        if a.lenh == "tien-do":
+            khoi_tao_tien_do(a.du_an, a.dwg)
+            print(bang_tien_do(a.du_an))
+            return 0
+        if a.lenh == "xong":
+            loi = ghi_buoc(a.du_an, a.he, a.buoc, _doc_so_lieu(a.so_lieu), a.anh, a.ghi_chu, a.nguoi)
+        elif a.lenh == "xong-nhom":
+            loi = ghi_nhom(a.du_an, a.he, a.nhom, _doc_so_lieu(a.so_lieu), a.anh, a.ghi_chu)
+        else:
+            loi = kiem_cong(a.du_an, a.he, a.buoc, a.giao)
+    except (ValueError, KeyError, OSError) as e:
+        print("Lỗi:", e, file=sys.stderr)
+        return 2
+    for x in loi:
+        print("-", x)
+    if loi:
+        print("CHƯA ĐƯỢC QUA (%d vấn đề)." % len(loi))
+        return 1
+    print("Đã ghi." if a.lenh in ("xong", "xong-nhom") else "ĐƯỢC QUA.")
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="lenh", required=True)
@@ -250,7 +598,32 @@ def main(argv=None):
     g.add_argument("--du-an")
     k = sub.add_parser("kiem", help="kiểm tên hệ, tên layer và du-an.json")
     k.add_argument("--du-an")
+    td = sub.add_parser("tien-do", help="tạo/xem bảng tiến độ các bước trước khi bóc")
+    td.add_argument("--du-an", required=True)
+    td.add_argument("--dwg", help="đường dẫn bản vẽ (để đóng dấu SHA-256)")
+    x = sub.add_parser("xong", help="ghi một bước là đã xong, kèm số liệu và ảnh bằng chứng")
+    x.add_argument("--du-an", required=True)
+    x.add_argument("--he", help="mã hệ (bước dùng chung như B0 thì bỏ qua)")
+    x.add_argument("--buoc", required=True)
+    x.add_argument("--so-lieu", nargs="*", default=[], metavar="KHOA=GIATRI")
+    x.add_argument("--anh", nargs="*", default=[])
+    x.add_argument("--ghi-chu", default="")
+    x.add_argument("--nguoi", default="")
+    xn = sub.add_parser("xong-nhom", help="ghi một nhóm của bước B4 là đã bóc xong")
+    xn.add_argument("--du-an", required=True)
+    xn.add_argument("--he", required=True)
+    xn.add_argument("--nhom", required=True)
+    xn.add_argument("--so-lieu", nargs="*", default=[], metavar="KHOA=GIATRI")
+    xn.add_argument("--anh", nargs="*", default=[])
+    xn.add_argument("--ghi-chu", default="")
+    c = sub.add_parser("cong", help="cổng kiểm: đã đủ các bước trước chưa (mã thoát 0 đủ, 1 thiếu)")
+    c.add_argument("--du-an", required=True)
+    c.add_argument("--he", required=True)
+    c.add_argument("--buoc", help="bước định làm (mặc định B4: bắt đầu bóc)", default="B4")
+    c.add_argument("--giao", action="store_true", help="cổng giao khối lượng: đủ B0–B5 và bản vẽ chưa đổi")
     a = ap.parse_args(argv)
+    if a.lenh in ("tien-do", "xong", "xong-nhom", "cong"):
+        return _lenh_cong(a)
     if a.lenh == "tao":
         try:
             for p in tao_du_an(a.ma, a.dich, a.che_do, a.cho_phep_trong_repo, a.ten):

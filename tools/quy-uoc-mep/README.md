@@ -6,6 +6,7 @@ riêng. Không cần AutoCAD, chỉ cần Python từ 3.9.
 | Thư mục / file | Vai trò |
 |---|---|
 | `chung/QUY-UOC.md` | Quy ước chung: cách đặt tên, block, nhận diện, bóc khối lượng. **Đọc trước.** |
+| `chung/QUY-TRINH-BOC-KL.md`, `chung/quy-trinh-boc.json` | Quy trình bóc 6 bước (B0–B5) có cổng kiểm và bằng chứng ảnh. |
 | `chung/he-thong.json` | Mã hệ (`OG`, `NN`, `OD` đang dùng; `CN`, `TN`, `CC`, `DI` giữ chỗ). |
 | `chung/loai-phu-kien.json` | Mã loại phụ kiện, đơn vị, kiểu cỡ. |
 | `chung/thu-vien-hvac.json` | Từ vựng nhận diện: tên block hay gặp (tiếng Anh, viết tắt) → loại; bảng thuật ngữ Anh–Việt. |
@@ -79,6 +80,20 @@ Script đọc quy tắc đã gộp. Lệnh chạy thử là mặc định; thêm
 Cuối kết quả chạy thử, script liệt kê các tên block chưa phân loại được, kèm **gợi ý** từ `thu-vien-hvac.json`
 (ví dụ `UPVC_2-2_Y` → `NN-PK-TE-CHECH`). Gợi ý chỉ theo tên; muốn dùng thì thêm vào `theo_ten` trong `ghi_de`
 của dự án sau khi kiểm bằng ảnh.
+
+## Cổng kiểm trước khi bóc
+
+Chưa bóc khối lượng khi chưa qua đủ các bước (layer, nhân bản từng hệ, vẽ lại và đối chiếu); mỗi bước ghi số liệu và
+ảnh bằng chứng:
+
+```powershell
+python tools\quy-uoc-mep\quy_uoc_mep.py tien-do --du-an D:\DuAn\AVIO-TB\du-an.json --dwg "D:\DuAn\AVIO-TB\ban-ve.dwg"
+python tools\quy-uoc-mep\quy_uoc_mep.py cong --du-an D:\DuAn\AVIO-TB\du-an.json --he OG --buoc B4
+```
+
+Quy trình đầy đủ, các lệnh `xong`, `xong-nhom` và danh sách bẫy: `chung/QUY-TRINH-BOC-KL.md`.
+
+`checklist_excel.py` thêm cột Kiểm tra vào bảng Excel: dòng đã đối chiếu 100% tick xanh, còn lại tô vàng chờ người xác nhận.
 
 ## Thư viện HVAC bên ngoài
 

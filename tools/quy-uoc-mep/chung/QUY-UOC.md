@@ -75,6 +75,7 @@ của bên thứ ba.
   ghi rõ cách đếm trong cột ghi chú.
 - **Ghi chú bắt buộc:** nêu nguồn bản vẽ, nguồn cao độ (nếu dùng) và những phần chưa tính.
 - Bảng khối lượng dùng mẫu của dự án; phần chung chỉ quy định nội dung ở trên.
+- **Trình tự và cổng kiểm** (B0–B5, bằng chứng bằng ảnh, đối chiếu hai phương pháp) nằm ở `QUY-TRINH-BOC-KL.md`. Chưa qua cổng thì chưa bóc.
 
 ## 8. Quan hệ giữa chung và riêng
 
