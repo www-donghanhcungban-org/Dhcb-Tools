@@ -176,6 +176,169 @@ class GoiYTenTests(unittest.TestCase):
         self.assertIsNone(q.goi_y_ten("abcd", tv))
 
 
+class CongKiemTests(unittest.TestCase):
+    """Cổng kiểm trước khi bóc: B0–B5, bằng chứng ảnh, thứ tự nhóm, dấu bản vẽ."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.d = t.name
+        q.tao_du_an("DA", os.path.join(self.d, "da"), cho_phep_trong_repo=True, hom_nay=datetime.date(2026, 12, 10))
+        self.f = os.path.join(self.d, "da", "du-an.json")
+        da = q.doc_json(self.f)
+        da["nhom_boc"] = {"OG": ["A", "B"]}
+        q.ghi_json(self.f, da)
+        self.dwg = os.path.join(self.d, "ban-ve.dwg")
+        with open(self.dwg, "wb") as h:
+            h.write(b"dwg-v1")
+        q.khoi_tao_tien_do(self.f, self.dwg)
+
+    def anh(self, ten, noi_dung=b"png"):
+        p = os.path.join(self.d, ten)
+        with open(p, "wb") as h:
+            h.write(noi_dung)
+        return p
+
+    def anhs(self, n, tien_to="a"):
+        return [self.anh("%s%d.png" % (tien_to, i), b"x%d" % i) for i in range(n)]
+
+    B0 = dict(don_vi="mm", khung_mat_bang="T1", nguon_cao_do="x", ban_sao_luu="y")
+
+    def b0(self):
+        self.assertEqual(q.ghi_buoc(self.f, None, "B0", dict(self.B0), self.anhs(1, "k")), [])
+
+    def den_b3(self):
+        self.b0()
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B1", {"chua_phan_loai": 0, "da_doi_layer": 5, "du_kien_doi_layer": 5},
+                                    self.anhs(1, "l")), [])
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B2", {"do_doi_x": 1, "so_o_luoi": 2, "n_goc": 9, "n_sao": 9},
+                                    self.anhs(4, "g")), [])
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B3", {"khoang_ho_con_lai": 0, "net_chua_ghep_con_lai": 0,
+                                                         "o_luoi_da_doi_chieu": 2, "so_o_luoi": 2, "dim_bo_sung": 3},
+                                    self.anhs(2, "v")), [])
+
+    def test_chan_buoc_sau_khi_chua_xong_buoc_truoc(self):
+        loi = q.ghi_buoc(self.f, "OG", "B1", {"chua_phan_loai": 0, "da_doi_layer": 1, "du_kien_doi_layer": 1},
+                         self.anhs(1))
+        self.assertTrue(any("B0 chưa xong" in x for x in loi), loi)
+        self.assertTrue(q.kiem_cong(self.f, "OG", "B4"))
+
+    def test_buoc_phai_co_anh_va_so_lieu(self):
+        self.assertTrue(any("ảnh" in x for x in q.ghi_buoc(self.f, None, "B0", dict(self.B0), [])))
+        thieu = dict(self.B0)
+        del thieu["nguon_cao_do"]
+        self.assertTrue(any("nguon_cao_do" in x for x in q.ghi_buoc(self.f, None, "B0", thieu, self.anhs(1))))
+        self.assertTrue(any("don_vi" in x for x in q.ghi_buoc(self.f, None, "B0", dict(self.B0, don_vi="cm"), self.anhs(1))))
+        self.assertEqual(q.tai_tien_do(self.f)["chung"], {})  # chưa ghi gì
+
+    def test_b1_giai_trinh_thay_cho_so_khong(self):
+        self.b0()
+        sl = {"chua_phan_loai": 3, "da_doi_layer": 5, "du_kien_doi_layer": 5}
+        self.assertTrue(q.ghi_buoc(self.f, "OG", "B1", sl, self.anhs(1)))
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B1", sl, self.anhs(1), ghi_chu="3 block là thiết bị, bỏ qua"), [])
+
+    def test_b2_dem_khong_khop_va_thieu_anh(self):
+        self.b0()
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B1", {"chua_phan_loai": 0, "da_doi_layer": 1, "du_kien_doi_layer": 1},
+                                    self.anhs(1)), [])
+        sl = {"do_doi_x": 1, "so_o_luoi": 2, "n_goc": 152, "n_sao": 73}
+        loi = "\n".join(q.ghi_buoc(self.f, "OG", "B2", sl, self.anhs(4)))
+        self.assertIn("n_goc == n_sao", loi)
+        sl["n_sao"] = 152
+        loi = "\n".join(q.ghi_buoc(self.f, "OG", "B2", sl, self.anhs(3)))
+        self.assertIn("cần ít nhất 4 ảnh", loi)
+
+    def test_nhom_theo_thu_tu_va_dau_ban_ve(self):
+        self.assertTrue(q.ghi_nhom(self.f, "OG", "A", {"tong": 1, "don_vi": "m", "so_dong": 1, "da_danh_dau": 1},
+                                   self.anhs(1)))  # chưa qua B3 nên chưa được bóc
+        self.den_b3()
+        sl = {"tong": 10, "don_vi": "m", "so_dong": 3, "da_danh_dau": 3}
+        self.assertTrue(any("trước nhóm B" in x for x in q.ghi_nhom(self.f, "OG", "B", sl, self.anhs(1, "n"))))
+        self.assertEqual(q.ghi_nhom(self.f, "OG", "A", sl, self.anhs(1, "n")), [])
+        self.assertEqual(q.ghi_nhom(self.f, "OG", "B", sl, self.anhs(1, "m")), [])
+        self.assertTrue(any("B4 chưa xong" in x for x in q.kiem_cong(self.f, "OG", "B5")))  # đủ nhóm nhưng chưa ghi B4
+        self.assertTrue(q.ghi_nhom(self.f, "OG", "A", {"tong": 1}, self.anhs(1)))  # thiếu số liệu
+        with self.assertRaises(ValueError):
+            q.ghi_nhom(self.f, "OG", "Z", sl, self.anhs(1))
+        # B4 chỉ ghi được khi mọi nhóm đã xong, rồi tới B5 và cổng giao
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B4", {"so_sot_chua_danh_dau": 0}, self.anhs(1, "s")), [])
+        b5 = {"tong_phuong_phap_a": 100, "tong_phuong_phap_b": 101, "lech_phan_tram": 1, "nguong_phan_tram": 2,
+              "tong_theo_layer": 100, "tong_trong_bang": 100, "so_o_luoi": 2}
+        self.assertTrue(any("nguoi" in x or "người" in x for x in q.ghi_buoc(self.f, "OG", "B5", b5, self.anhs(2, "t"))))
+        self.assertEqual(q.ghi_buoc(self.f, "OG", "B5", b5, self.anhs(2, "t"), nguoi="Kỹ sư A"), [])
+        self.assertEqual(q.kiem_cong(self.f, "OG", "B5", giao=True), [])
+        with open(self.dwg, "wb") as h:
+            h.write(b"dwg-v2")
+        self.assertTrue(any("BẢN VẼ ĐÃ ĐỔI" in x for x in q.kiem_cong(self.f, "OG", "B5", giao=True)))
+
+    def test_anh_bi_thay_hoac_mat_thi_cong_chan(self):
+        self.den_b3()
+        self.assertEqual(q.kiem_cong(self.f, "OG", "B4"), [])
+        a = os.path.join(self.d, "l0.png")
+        with open(a, "wb") as h:
+            h.write(b"da-bi-thay")
+        self.assertTrue(any("đã bị thay" in x for x in q.kiem_cong(self.f, "OG", "B4")))
+        os.remove(a)
+        self.assertTrue(any("không còn" in x for x in q.kiem_cong(self.f, "OG", "B4")))
+
+    def test_ma_he_va_buoc_sai(self):
+        with self.assertRaises(ValueError):
+            q.kiem_cong(self.f, "ZZ", "B4")
+        with self.assertRaises(ValueError):
+            q.ghi_buoc(self.f, "OG", "B9", {}, [])
+        with self.assertRaises(ValueError):
+            q.ghi_buoc(self.f, None, "B0", dict(self.B0), [os.path.join(self.d, "khong-co.png")])
+        with self.assertRaises(ValueError):
+            q.khoi_tao_tien_do(self.f, os.path.join(self.d, "khong-co.dwg"))
+
+    def test_bang_tien_do(self):
+        self.b0()
+        bang = q.bang_tien_do(self.f)
+        self.assertIn("B0 dùng chung: xong", bang)
+        self.assertIn("OG", bang)
+
+    def test_so_sanh_va_doc_so_lieu(self):
+        self.assertEqual(q._doc_so_lieu(["a=1", "b=2,5", "c=mm"]), {"a": 1, "b": 2.5, "c": "mm"})
+        with self.assertRaises(ValueError):
+            q._doc_so_lieu(["hong"])
+        self.assertTrue(q._so_sanh(1, "<=", 2))
+        self.assertFalse(q._so_sanh("a", "<=", "b"))
+        self.assertTrue(q._so_sanh("a", "==", "a"))
+
+    def test_kiem_quy_trinh(self):
+        self.assertEqual(q.kiem_quy_trinh(q.doc_json(os.path.join(q.CHUNG, "quy-trinh-boc.json"))), [])
+        hong = {"doi_chieu_toan_tu": ["=="], "buoc": [{"id": "B0", "pham_vi": "x", "doi_chieu": [{"op": "~"}]},
+                                                       {"id": "B0"}]}
+        loi = "\n".join(q.kiem_quy_trinh(hong))
+        for mau in ("trùng", "thiếu 'ten'", "pham_vi lạ", "toán tử lạ"):
+            self.assertIn(mau, loi)
+
+    def test_kiem_nhom_boc_sai_he(self):
+        da = q.doc_json(self.f)
+        da["nhom_boc"] = {"CC": ["x"], "_ghi_chu": "bo qua"}
+        q.ghi_json(self.f, da)
+        loi = "\n".join(q.kiem(self.f))
+        self.assertIn("nhom_boc có hệ 'CC'", loi)
+        self.assertNotIn("_ghi_chu", loi)
+
+    def test_cli(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(q.main(["tien-do", "--du-an", self.f]), 0)
+            self.assertEqual(q.main(["cong", "--du-an", self.f, "--he", "OG"]), 1)
+            self.assertEqual(q.main(["cong", "--du-an", self.f, "--he", "ZZ"]), 2)
+            anh = self.anhs(2, "k")
+            ma = ["xong", "--du-an", self.f, "--buoc", "B0", "--so-lieu"] + ["%s=%s" % kv for kv in self.B0.items()]
+            self.assertEqual(q.main(ma + ["--anh"] + anh[:1]), 0)
+            self.assertEqual(q.main(["xong", "--du-an", self.f, "--buoc", "B0", "--so-lieu", "x"]), 2)
+            for i in range(2):  # dấu * được mở rộng
+                self.anh("lot%d.png" % i, b"l%d" % i)
+            b1 = ["xong", "--du-an", self.f, "--he", "OG", "--buoc", "B1", "--so-lieu", "chua_phan_loai=0",
+                  "da_doi_layer=2", "du_kien_doi_layer=2", "--anh", os.path.join(self.d, "lot*.png")]
+            self.assertEqual(q.main(b1), 0)
+            self.assertEqual(len(q.tai_tien_do(self.f)["he"]["OG"]["B1"]["anh"]), 2)
+            self.assertEqual(q.main(["xong-nhom", "--du-an", self.f, "--he", "OG", "--nhom", "A"]), 1)
+
+
 class CliTests(unittest.TestCase):
     def test_tao_gop_kiem(self):
         with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()),                 contextlib.redirect_stderr(io.StringIO()):
