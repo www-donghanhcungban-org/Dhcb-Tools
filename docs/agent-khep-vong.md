@@ -137,6 +137,7 @@ Thứ 138 tool rời rạc không có: **trình tự làm việc**. Trong [`skil
 | `kiem-model-truoc-sync` | "kiểm model", "trước khi sync", "model có sạch không" |
 | `danh-so-hang-loat` | "đánh số cửa", "đánh lại Mark", "numbering" |
 | `xu-ly-nhom-canh-bao` | "nhiều warning quá", "dọn warning" |
+| `boc-ong-gio-3-giai-doan` | "tách khung theo hệ", "vẽ giá đỡ", "rà soát khối lượng ống gió", "tô xanh tô vàng" |
 
 Mỗi playbook có mục **Không được làm** — phần quan trọng không kém phần hướng dẫn, vì nó chặn những việc
 trông có vẻ hữu ích mà thực ra làm hỏng mô hình (xoá phần tử cho hết cảnh báo, chạy thật khi chưa xem trước).
