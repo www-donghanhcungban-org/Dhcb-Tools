@@ -114,6 +114,7 @@ Mỗi bẫy dưới đây đã xảy ra khi bóc Tầng 1 Tháp B; cổng kiểm
 | Bẫy | Hậu quả | Bắt ở |
 |---|---|---|
 | Nội dung nằm trong block lồng (`A$C…`) | Bản sao thiếu: giá treo nước ngưng gốc 152, bản sao chỉ 73 | B2 (`n_goc` ≠ `n_sao`) |
+| Gót nối chân, số thứ tự, kích thước ở layer trung tính nằm sang khung hệ khác (ảnh tổng vẫn "đủ" vì khung kia chứa chúng) | Khung hệ thiếu phụ kiện, ống mềm hở | B3 (`audit_frames.py` trong skill `boc-ong-gio-3-giai-doan`, rồi so ảnh quanh từng quạt) |
 | Chọn khung chỉ hoạt động trên màn hình | Đối chiếu "đủ" nhưng sót phần ngoài màn hình | B3 (đối chiếu bằng dữ liệu) |
 | Hai mép của một ống lệch nhau 5 mm ở chỗ qua tường | Không ghép cặp, mất đoạn ống | B3 (`net_chua_ghep_con_lai`) |
 | Ghép nhầm mép ống này với mép ống kia ở chỗ hai ống chạm nhau | Đường ống nối sai | B3 (ảnh phóng to chỗ rẽ) |
