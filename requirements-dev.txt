@@ -9,4 +9,4 @@ pyflakes>=3,<5
 coverage>=7,<8
 # Chỉ dùng nghiệm thu BCF độc lập trong tools/bcf-acceptance/, không đi kèm add-in.
 bcf-client==0.9.0
-lxml==6.1.3
+lxml==6.2.0
