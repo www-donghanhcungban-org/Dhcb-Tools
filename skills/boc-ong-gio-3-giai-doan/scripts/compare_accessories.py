@@ -2,7 +2,7 @@
 """So phụ kiện (loại, hệ) giữa block trong bản vẽ và dòng Excel, theo map-phu-kien.json (cặp đã xác nhận).
   compare_accessories.py --dump dump.json --cls cls.json [--map map-phu-kien.json] --xlsx F.xlsx --sheet S --cfg cmp.json --out acc.json [--report r.md]
 cmp.json dùng chung với compare_dim.py (name_col, type_col, qty_col, sections...). Thêm tuỳ chọn "square_systems": ["SEAD","PAD"] (hệ dùng co vuông).
-Loại: box_mg (Box MG = các ký hiệu miệng gió SAG/RAG/EAG/lưới/louver, loại riêng, không cùng box hồi/cấp), co_vuong (chỉ SEAD/PAD), co_tron (các hệ còn lại), giam, bit_dau, chan_re, vuong_tron, box_hoi_cap, ong_mem. Union (mối nối đốt) và Box MG không tính.
+Loại: dau_cat (block 'Dau Cat' = đầu cắt chờ, chỉ báo cáo, không so với Excel), box_mg (Box MG = các ký hiệu miệng gió SAG/RAG/EAG/lưới/louver, loại riêng, không cùng box hồi/cấp), co_vuong (chỉ SEAD/PAD), co_tron (các hệ còn lại), giam, bit_dau, chan_re, vuong_tron, box_hoi_cap, ong_mem. Union (mối nối đốt) và Box MG không tính.
 Kết quả: bảng (hệ, loại): bản vẽ vs Excel; dòng Excel thuộc loại khớp số lượng -> 'G?' (chờ kiểm ảnh), lệch -> 'Y'."""
 import argparse, json, re, collections, openpyxl
 ap = argparse.ArgumentParser()
@@ -19,7 +19,8 @@ def block_cat(name, sysname):
     if "elbow_square" in n: return "co_vuong" if sysname in SQ else "co_tron_sai_he"
     if any(x in n for x in ("elbow", "co 90", "co down 90", "co 45")): return "co_tron" if sysname not in SQ else "co_vuong_ve_tron"
     if any(x in n for x in ("transition", "con giam")) or n == "giam": return "giam"
-    if any(x in n for x in ("cap_end", "dau cat")): return "bit_dau"
+    if "cap_end" in n: return "bit_dau"
+    if "dau cat" in n: return "dau_cat"  # đầu cắt chờ tại MFD/cửa/tường (kiểm ảnh 2F), không phải ống bịt đầu
     if re.search(r"tap\b|tap -| tap|chan re", n): return "chan_re"
     if "box hồi" in n or "box cấp" in n or "box hoi" in n or "box cap" in n: return "box_hoi_cap"
     if re.search(r"(^|[^a-z])(sag|rag|eag|seag)([^a-z]|$)", n) or re.search(r"mieng ?gio|\$gv", n): return "box_mg"

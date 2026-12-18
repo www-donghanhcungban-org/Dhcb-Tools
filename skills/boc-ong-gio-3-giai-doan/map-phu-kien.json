@@ -13,7 +13,7 @@
     "PAD"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: SEAD và PAD dùng co vuông"
+   "ghi_chu": "Người dùng 18/12/2026: SEAD và PAD dùng co vuông"
   },
   {
    "block": [
@@ -33,7 +33,7 @@
     "còn lại (FAD, TEAD, SAD, RAD/FCU...)"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác SEAD/PAD là lệch quy ước, tô vàng"
+   "ghi_chu": "Người dùng 18/12/2026: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác SEAD/PAD là lệch quy ước, tô vàng"
   },
   {
    "block": [
@@ -46,19 +46,18 @@
     "Côn FCU"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng"
+   "ghi_chu": "FCU tầng 2 khớp 6=6 Người dùng xác nhận đúng."
   },
   {
    "block": [
-    "Cap_End",
-    "Dau Cat"
+    "Cap_End"
    ],
    "excel": [
     "bịt đầu",
     "bít đầu"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu Người dùng xác nhận đúng."
+   "ghi_chu": "Chỉ Cap_End là bịt đầu. Block 'Dau Cat' (kiểm ảnh tầng 1-2) là đầu cắt chờ tại MFD/cửa/tường, không so với dòng bịt đầu Excel. Người dùng xác nhận bảng đúng."
   },
   {
    "block": [
@@ -84,7 +83,7 @@
     "Giảm vuông tròn"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Người dùng xác nhận đúng ."
+   "ghi_chu": "Người dùng xác nhận đúng."
   },
   {
    "block": [
@@ -96,7 +95,7 @@
     "Box Cấp"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: Box MG (miệng gió) KHÔNG cùng loại box hồi/box cấp"
+   "ghi_chu": "Người dùng 18/12/2026: Box MG (miệng gió) KHÔNG cùng loại box hồi/box cấp"
   },
   {
    "block": [
@@ -109,7 +108,7 @@
     "Canvas"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Người dùng xác nhận đúng ."
+   "ghi_chu": "Người dùng xác nhận đúng."
   },
   {
    "block": [
