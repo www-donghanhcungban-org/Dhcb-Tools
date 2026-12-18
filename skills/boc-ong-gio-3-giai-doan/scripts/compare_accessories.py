@@ -2,7 +2,7 @@
 """So phụ kiện (loại, hệ) giữa block trong bản vẽ và dòng Excel, theo map-phu-kien.json (cặp đã xác nhận).
   compare_accessories.py --dump dump.json --cls cls.json [--map map-phu-kien.json] --xlsx F.xlsx --sheet S --cfg cmp.json --out acc.json [--report r.md]
 cmp.json dùng chung với compare_dim.py (name_col, type_col, qty_col, sections...). Thêm tuỳ chọn "square_systems": ["SEAD","PAD"] (hệ dùng co vuông).
-Loại: dau_cat (block 'Dau Cat' = đầu cắt chờ, chỉ báo cáo, không so với Excel), box_mg (Box MG = các ký hiệu miệng gió SAG/RAG/EAG/lưới/louver, loại riêng, không cùng box hồi/cấp), co_vuong (chỉ SEAD/PAD), co_tron (các hệ còn lại), giam, bit_dau, chan_re, vuong_tron, box_hoi_cap, ong_mem. Union (mối nối đốt) và Box MG không tính.
+Loại: got_giay_dai (tap dài >=800 x 150..260 = Gót giày rộng >=600 L150..260, đếm theo từng nhánh; kết quả khớp số theo kích thước block), dau_cat (block 'Dau Cat' = đầu cắt chờ, chỉ báo cáo, không so với Excel), box_mg (Box MG = các ký hiệu miệng gió SAG/RAG/EAG/lưới/louver, loại riêng, không cùng box hồi/cấp), co_vuong (chỉ SEAD/PAD), co_tron (các hệ còn lại), giam, bit_dau, chan_re, vuong_tron, box_hoi_cap, ong_mem. Union (mối nối đốt) và Box MG không tính.
 Kết quả: bảng (hệ, loại): bản vẽ vs Excel; dòng Excel thuộc loại khớp số lượng -> 'G?' (chờ kiểm ảnh), lệch -> 'Y'."""
 import argparse, json, re, collections, openpyxl
 ap = argparse.ArgumentParser()
@@ -44,6 +44,9 @@ for h, d in D.items():
     if d["t"] == "BlockReference" and h in cls and cls[h] != "BG":
         c = block_cat(d.get("name"), cls[h])
         if not c: continue
+        if c == "chan_re":
+            bw, bh = d["b"][2] - d["b"][0], d["b"][3] - d["b"][1]; lo, hi = min(bw, bh), max(bw, bh)
+            if hi >= 800 and 150 <= lo <= 260: bd[cls[h]]["got_giay_dai"] += 1; continue  # gót giày rộng ~700, L~210 (nhánh vào MFD)
         if c in CLUSTER: pts[(cls[h], c)].append(((d["b"][0] + d["b"][2]) / 2, (d["b"][1] + d["b"][3]) / 2))
         else: bd[cls[h]][c] += 1
 for (sy, c), L in pts.items():
@@ -66,6 +69,10 @@ for r in range(C.get("first_row", 2), (C.get("last_row") or ws.max_row) + 1):
         try: n = int(float(q))
         except Exception: continue
         c = row_cat(name, sec)
+        if c == "chan_re":
+            try: W = float(ws.cell(r, C.get("w_col", 4)).value or 0); L = float(ws.cell(r, C["len_col"]).value or 0)
+            except Exception: W = L = 0
+            if W >= 600 and 150 <= L <= 260: c = "got_giay_dai"
         if c: ex[sec][c] += n; rows.append((r, sec, c, name, n))
 table = []; ok = {}
 for s in sorted(set(bd) | set(ex)):
