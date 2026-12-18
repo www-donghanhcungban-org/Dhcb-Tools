@@ -107,7 +107,8 @@ Chạy theo thứ tự cho một tầng/khu; không có `--apply` thì chỉ l�
 5. `runs.py --mode lines|blocks`: dựng tuyến ống (cặp đường song song hoặc block đốt) kèm vật ở hai đầu.
 6. `hangers.py --runs runs.json --cfg hg.json --work DIR --expect X [--apply] [--green-runs ids]`: lưới giá từ đầu cuối; chạy lại không đặt trùng; vòng xanh chỉ cho tuyến đã phóng ảnh và có đầu cuối rõ, còn lại vàng.
 7. `compare_dim.py` (so Excel với DIM theo (hệ, L), xuất status + báo cáo) rồi `xlsx_fill.py --apply` (tô tại chỗ, kiểm giá trị không đổi).
-8. `verify_save.py snap|diff`: kiểm số đối tượng/layer quanh mỗi lần ghi hoặc lưu. `map-phu-kien.json`: cặp tên block phụ kiện - dòng Excel (mọi cặp đã được người dùng xác nhận).
+8. `compare_accessories.py`: đếm phụ kiện theo (hệ, loại) trong bản vẽ so với dòng Excel (co vuông chỉ SEAD/PAD, còn lại co tròn; Box MG = ký hiệu miệng gió, loại riêng).
+9. `verify_save.py snap|diff`: kiểm số đối tượng/layer quanh mỗi lần ghi hoặc lưu. `map-phu-kien.json`: cặp tên block phụ kiện - dòng Excel (mọi cặp đã được người dùng xác nhận).
 
 Bài học tổng quát: ống ở layer dùng chung không đủ để phân hệ (ống mềm và miệng gió phải theo ống cứng gần nhất); kiểm ảnh từng khung ngay sau lần chép đầu; giá đỡ do mình thêm chỉ hiện là hai tab nhỏ ở mép ống nên phải phóng gần mới thấy; đoạn ống có co/tê ở cả hai đầu và không nối được tới đầu cuối rõ thì để lại cho người dùng chỉ tuyến.
 

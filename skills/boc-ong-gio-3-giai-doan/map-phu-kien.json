@@ -33,7 +33,7 @@
     "còn lại (FAD, TEAD, SAD, RAD/FCU...)"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác là lệch quy ước, tô vàng"
+   "ghi_chu": "Theo người dùng: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác SEAD/PAD là lệch quy ước, tô vàng"
   },
   {
    "block": [
@@ -46,7 +46,7 @@
     "Côn FCU"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng Theo người dùng: xác nhận đúng."
+   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng"
   },
   {
    "block": [
@@ -58,7 +58,7 @@
     "bít đầu"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu Theo người dùng: xác nhận đúng."
+   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu Người dùng xác nhận đúng ."
   },
   {
    "block": [
@@ -71,7 +71,7 @@
     "Chân rẽ"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh Theo người dùng: xác nhận đúng."
+   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh Người dùng xác nhận đúng ."
   },
   {
    "block": [
@@ -84,7 +84,7 @@
     "Giảm vuông tròn"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: xác nhận đúng."
+   "ghi_chu": "Người dùng xác nhận đúng ."
   },
   {
    "block": [
@@ -109,15 +109,23 @@
     "Canvas"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Theo người dùng: xác nhận đúng."
+   "ghi_chu": "Người dùng xác nhận đúng ."
   },
   {
-   "block": [],
+   "block": [
+    "SAG",
+    "RAG",
+    "EAG",
+    "SEAG",
+    "$GV",
+    "Mieng gio",
+    "MiengGio"
+   ],
    "excel": [
     "Box MG"
    ],
    "xac_nhan": true,
-   "ghi_chu": "Box MG = hộp miệng gió, loại riêng; chưa xác định tên block tương ứng trong bản vẽ (chờ người dùng chỉ), nên chưa so được tự động"
+   "ghi_chu": "Theo người dùng: các ký hiệu miệng gió trên bản vẽ (ô lưới có khung, hộp vuông có cổ tròn, hộp chữ nhật hẹp kiểu SAG/RAG 1200x150 nối ống mềm) gọi là Box MG; loại riêng, không cùng box hồi/box cấp"
   }
  ]
 }
