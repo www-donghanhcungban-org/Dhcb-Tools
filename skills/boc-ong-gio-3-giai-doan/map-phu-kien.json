@@ -1,5 +1,5 @@
 {
- "_ghi_chu": "Bảng quy đổi tên block phụ kiện Revit (khớp chứa chuỗi, không phân biệt hoa thường) <-> loại dòng Excel. xac_nhan=false: suy đoán, người dùng chưa xác nhận; kết quả so phụ kiện dựa vào cặp này phải để vàng nếu lệch.",
+ "_ghi_chu": "Bảng quy đổi tên block phụ kiện Revit (khớp chứa chuỗi, không phân biệt hoa thường) <-> loại dòng Excel. Mọi cặp đã được người dùng xác nhận; Union (mối nối đốt) không tính là phụ kiện.",
  "pairs": [
   {
    "block": [
@@ -45,8 +45,8 @@
     "Giảm",
     "Côn FCU"
    ],
-   "xac_nhan": false,
-   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng"
+   "xac_nhan": true,
+   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng Theo người dùng: xác nhận đúng."
   },
   {
    "block": [
@@ -57,8 +57,8 @@
     "bịt đầu",
     "bít đầu"
    ],
-   "xac_nhan": false,
-   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu"
+   "xac_nhan": true,
+   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu Theo người dùng: xác nhận đúng."
   },
   {
    "block": [
@@ -70,8 +70,8 @@
     "Nối chân",
     "Chân rẽ"
    ],
-   "xac_nhan": false,
-   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh"
+   "xac_nhan": true,
+   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh Theo người dùng: xác nhận đúng."
   },
   {
    "block": [
@@ -83,8 +83,8 @@
     "Vuông tròn",
     "Giảm vuông tròn"
    ],
-   "xac_nhan": false,
-   "ghi_chu": ""
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: xác nhận đúng."
   },
   {
    "block": [
@@ -108,8 +108,8 @@
     "Ống mềm",
     "Canvas"
    ],
-   "xac_nhan": false,
-   "ghi_chu": ""
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: xác nhận đúng."
   },
   {
    "block": [],
