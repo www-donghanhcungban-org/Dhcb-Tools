@@ -1,0 +1,130 @@
+{
+ "_ghi_chu": "Bảng quy đổi tên block phụ kiện Revit (khớp chứa chuỗi, không phân biệt hoa thường) <-> loại dòng Excel. Mọi cặp đã được người dùng xác nhận; Union (mối nối đốt) không tính là phụ kiện.",
+ "pairs": [
+  {
+   "block": [
+    "Elbow_Square"
+   ],
+   "excel": [
+    "Co vuông"
+   ],
+   "he": [
+    "SEAD",
+    "PAD"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Người dùng 18/12/2026: SEAD và PAD dùng co vuông"
+  },
+  {
+   "block": [
+    "Elbow_45",
+    "Elbow",
+    "Co 90",
+    "Co down 90",
+    "Co 45"
+   ],
+   "excel": [
+    "Co tròn",
+    "Co 90",
+    "Co 45",
+    "Lượn"
+   ],
+   "he": [
+    "còn lại (FAD, TEAD, SAD, RAD/FCU...)"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Người dùng 18/12/2026: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác SEAD/PAD là lệch quy ước, tô vàng"
+  },
+  {
+   "block": [
+    "Transition",
+    "Con giam",
+    "GIAM"
+   ],
+   "excel": [
+    "Giảm",
+    "Côn FCU"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "FCU tầng 2 khớp 6=6 Người dùng xác nhận đúng."
+  },
+  {
+   "block": [
+    "Cap_End"
+   ],
+   "excel": [
+    "bịt đầu",
+    "bít đầu"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Chỉ Cap_End là bịt đầu. Block 'Dau Cat' (kiểm ảnh tầng 1-2) là đầu cắt chờ tại MFD/cửa/tường, không so với dòng bịt đầu Excel. Người dùng xác nhận bảng đúng."
+  },
+  {
+   "block": [
+    "Tap",
+    "Chan re"
+   ],
+   "excel": [
+    "Gót giày",
+    "Nối chân",
+    "Chân rẽ"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh Người dùng xác nhận đúng."
+  },
+  {
+   "block": [
+    "Tap_Round",
+    "Transition_Round",
+    "VUONG TRON"
+   ],
+   "excel": [
+    "Vuông tròn",
+    "Giảm vuông tròn"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Người dùng xác nhận đúng."
+  },
+  {
+   "block": [
+    "BOX HỒI",
+    "BOX CẤP"
+   ],
+   "excel": [
+    "Box Hồi",
+    "Box Cấp"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Người dùng 18/12/2026: Box MG (miệng gió) KHÔNG cùng loại box hồi/box cấp"
+  },
+  {
+   "block": [
+    "Flexible",
+    "CANVAS",
+    "Ong mem"
+   ],
+   "excel": [
+    "Ống mềm",
+    "Canvas"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Người dùng xác nhận đúng."
+  },
+  {
+   "block": [
+    "SAG",
+    "RAG",
+    "EAG",
+    "SEAG",
+    "$GV",
+    "Mieng gio",
+    "MiengGio"
+   ],
+   "excel": [
+    "Box MG"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: các ký hiệu miệng gió trên bản vẽ (ô lưới có khung, hộp vuông có cổ tròn, hộp chữ nhật hẹp kiểu SAG/RAG 1200x150 nối ống mềm) gọi là Box MG; loại riêng, không cùng box hồi/box cấp"
+  }
+ ]
+}

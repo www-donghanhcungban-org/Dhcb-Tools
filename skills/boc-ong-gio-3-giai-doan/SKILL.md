@@ -25,7 +25,7 @@ Không đưa tên dự án, toạ độ, khối lượng thật vào repo.
 2. **Xanh = kiểm chứng đúng, vàng = nghi ngờ hoặc lệch.** Trên DWG: vòng tròn bán kính 450 ở layer `KL-KIEM-XANH`
    (màu 3) / `KL-KIEM-VANG` (màu 2). Trên Excel: tô ô. Vàng giữ cho người dùng tự xem; chỉ chuyển sang xanh sau khi xem
    lại bằng ảnh hoặc người dùng chốt.
-3. Mỗi lần ghi vào DWG: xem trước (dry-run) rồi mới ghi. **`DrawingSave` chỉ khi người dùng bảo lưu**; lưu xong mới plot kiểm.
+3. Mỗi lần ghi vào DWG: xem trước (dry-run) rồi mới ghi. **`DrawingSave` mặc định chỉ khi người dùng bảo lưu**; nếu người dùng đã cho phép làm trọn quy trình không cần hỏi thì tự lưu được, nhưng **luôn chạy `scripts/backup.sh` trước mỗi lần lưu DWG hoặc sửa Excel** (bản cũ vào thư mục `BACKUP/<ngày-giờ>_<nhãn>/` cạnh file; phục hồi = chép ngược). Lưu xong mới plot kiểm.
 4. Excel có sẵn thì **sửa tại chỗ từng ô, giữ định dạng**, không tạo lại. Không ghi đè ô công thức. Sửa trực tiếp OOXML
    (thêm fill, nhân bản kiểu, đặt `s` cho ô), làm trên bản sao, kiểm giá trị không đổi bằng openpyxl, mở thử bằng Excel,
    không có `~$` lock rồi mới thay file.
@@ -96,9 +96,25 @@ Co, lượn, giảm, gót nối chân, vuông tròn, hộp box, ống bịt đ�
 - **Active document có thể bị đổi**: trước khi ghi kiểm `drawing_info.filename` đúng file đang làm.
 - Layer khoá/đóng băng: mở tạm bằng `LayerImport` CSV và khôi phục đúng như cũ.
 
+## Script dùng chung (`scripts/`)
+
+Chạy theo thứ tự cho một tầng/khu; không có `--apply` thì chỉ lập kế hoạch. `--expect` = chuỗi tên DWG để chắc bản vẽ đang mở đúng. Mọi script cần Bridge AutoCAD; `DHCB_REPO` đổi gốc repo.
+
+1. `geo_dump.py --frame x0,y0,x1,y1 --out dump.json [--cache geo.json]`: hình học + chi tiết (khối, DIM, text, đường) của khung.
+2. `classify_frames.py --dump dump.json --config cfg.json --out cls.json`: ống cứng theo layer; ống mềm, miệng gió, ký hiệu, DIM, nhãn theo ống cứng gần nhất; nhãn BOD/BOG đi theo nhãn tag gần nhất. Xem thống kê rồi xem ảnh.
+3. `make_frames.py --cls ... --dump ... --config mf.json --work DIR --expect X [--apply]`: dựng khung hệ, mở/khôi phục layer, so layer trước/sau, ghi `new_handles.json` (`--revert` để hoàn tác). Sau đó `backup.sh` rồi `DrawingSave`.
+4. `sheet.py --dwg ... --window ... --frames gốc=0,SEAD=180000,...`: ảnh so các khung (đọc DWG đã lưu).
+5. `runs.py --mode lines|blocks`: dựng tuyến ống (cặp đường song song hoặc block đốt) kèm vật ở hai đầu.
+6. `hangers.py --runs runs.json --cfg hg.json --work DIR --expect X [--apply] [--green-runs ids]`: lưới giá từ đầu cuối; chạy lại không đặt trùng; vòng xanh chỉ cho tuyến đã phóng ảnh và có đầu cuối rõ, còn lại vàng.
+7. `compare_dim.py` (so Excel với DIM theo (hệ, L), xuất status + báo cáo) rồi `xlsx_fill.py --apply` (tô tại chỗ, kiểm giá trị không đổi).
+8. `compare_accessories.py`: đếm phụ kiện theo (hệ, loại) trong bản vẽ so với dòng Excel (co vuông chỉ SEAD/PAD, còn lại co tròn; Box MG = ký hiệu miệng gió, loại riêng).
+9. `verify_save.py snap|diff`: kiểm số đối tượng/layer quanh mỗi lần ghi hoặc lưu. `map-phu-kien.json`: cặp tên block phụ kiện - dòng Excel (mọi cặp đã được người dùng xác nhận).
+
+Bài học tổng quát: ống ở layer dùng chung không đủ để phân hệ (ống mềm và miệng gió phải theo ống cứng gần nhất); kiểm ảnh từng khung ngay sau lần chép đầu; giá đỡ do mình thêm chỉ hiện là hai tab nhỏ ở mép ống nên phải phóng gần mới thấy; đoạn ống có co/tê ở cả hai đầu và không nối được tới đầu cuối rõ thì để lại cho người dùng chỉ tuyến.
+
 ## Không được làm
 
-- Không tự lưu DWG; không ghi đè Excel đang mở mà chưa báo; không tạo lại file Excel đã có.
+- Không lưu DWG hay sửa Excel khi chưa có quyền (hỏi, hoặc người dùng đã cho phép làm trọn quy trình) và khi chưa chạy `backup.sh`; không ghi đè Excel đang mở mà chưa báo; không tạo lại file Excel đã có.
 - Không suy đầu cuối ống từ thứ tự số nhãn; không đặt giá theo đường số đo; không chép block lớn vào mọi khung hệ.
 - Không đánh xanh khi chưa xem ảnh; không tự đổi vàng thành xanh khi người dùng chưa xem.
 - Không glob `bi_*.json` quét cả file cũ khi chèn (đã từng chèn trùng giá đỡ).
