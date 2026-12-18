@@ -5,11 +5,11 @@ hg.json: {"offsets": {"SEAD":180000,"FAD":360000,"FCU":540000},      # dx của 
           "block_template": "3F_T_Hanger_REC_V-Steel - Standard-%s-HỆ THỐNG ... HÀNH LANG",
           "block_by_width": {"250":"V115","300":"12172944",...},    # cỡ giá (bề rộng giá) -> mã block
           "width_add": 100, "pitch": 1700, "min_len": 1100,
-          "terminal_names": ["Cap_End","Dau Cat","$GV","SAG","Flexible","Mieng gio","louver","CANVAS"],
+          "terminal_names": ["Cap_End","$GV","SAG","Flexible","Mieng gio","louver","CANVAS"],
           "support_names": ["2F_DSupport","2F_SP"], "support_layers": ["0 SUPPORT"], "y_band": [y0,y1],   # giá Revit sẵn có (lấy từ bản vẽ)
-          "systems": ["SEAD","FCU"], "skip_run_ids": [], "layer": "M-EQPM"}
+          "systems": ["SEAD","FCU"], "skip_run_ids": [], "anchor_end": {"69": 0}, "terminal_ends": [[32, 0]], "layer": "M-EQPM", "link_dist": 650}
 Quy tắc: giá đầu tiên đúng đầu cuối, rồi mỗi 1700 mm; tâm = tim ống; xoay = góc tuyến + 90; cỡ giá = bề rộng ống + width_add (chọn cỡ gần nhất).
-Đầu cuối RÕ = đầu có block thuộc terminal_names trong 60 mm; tuyến khác neo ở đầu gần đầu cuối nhất theo đồ thị nối đầu-đầu (<=650 mm) và LUÔN tô vàng.
+Đầu cuối RÕ (KHÔNG dùng "Dau Cat": đó là đầu cắt chờ tại MFD/cửa = đầu nguồn) = đầu có block thuộc terminal_names trong 60 mm; tuyến khác neo ở đầu gần đầu cuối nhất theo đồ thị nối đầu-đầu (<=650 mm) và LUÔN tô vàng.
 Khung gốc: giữ giá Revit, chỉ thêm chỗ chưa có giá (<=250 mm theo trục). Khung hệ: xoá giá Revit trên tuyến rồi đặt đủ lưới.
 Vòng đánh dấu bán kính 450: xanh chỉ cho tuyến trong --green-runs (đã xem ảnh phóng) và đầu cuối rõ; còn lại vàng."""
 import argparse, json, math, os, collections, heapq
@@ -34,15 +34,18 @@ for h, e in geometry(bl).items():
     if any(n in (e.get("blockName") or "") for n in sn) and band[0] <= e["position"]["y"] <= band[1]: sup.append((h, e["position"]["x"], e["position"]["y"]))
 print("giá Revit sẵn có:", len(sup))
 # đồ thị nối đầu-đầu để tìm đường tới đầu cuối rõ
+LINK = C.get("link_dist", 650)  # khoảng nối đầu-đầu tối đa; co/giảm/tê rộng cần ~1100
 nodes = [(r["id"], k, r["p0"] if k == 0 else r["p1"]) for r in R for k in (0, 1)]; adj = collections.defaultdict(list)
 for a1, k1, p1 in nodes:
     for b1, k2, p2 in nodes:
-        if a1 != b1 and math.hypot(p1[0] - p2[0], p1[1] - p2[1]) <= 650: adj[(a1, k1)].append(((b1, k2), math.hypot(p1[0] - p2[0], p1[1] - p2[1])))
+        if a1 != b1 and math.hypot(p1[0] - p2[0], p1[1] - p2[1]) <= LINK: adj[(a1, k1)].append(((b1, k2), math.hypot(p1[0] - p2[0], p1[1] - p2[1])))
 for r in R: adj[(r["id"], 0)].append(((r["id"], 1), r["L"])); adj[(r["id"], 1)].append(((r["id"], 0), r["L"]))
 dist = {}; pq = []
 for r in R:
     for k in (0, 1):
         if isterm(r["e0"] if k == 0 else r["e1"]): dist[(r["id"], k)] = 0; heapq.heappush(pq, (0, (r["id"], k)))
+for rid, k in C.get("terminal_ends", []):   # đầu hở chỉ định tay làm đầu cuối (không tính là RÕ -> vòng vàng)
+    dist[(rid, k)] = 0; heapq.heappush(pq, (0, (rid, k)))
 while pq:
     d, n = heapq.heappop(pq)
     if d > dist.get(n, 1e18): continue
@@ -52,8 +55,9 @@ ins = collections.defaultdict(list); erase = []; circ = []; rep = []
 for r in R:
     if r["s"] not in C.get("systems", [r["s"]]) or r["L"] < C.get("min_len", 1100) or r["id"] in C.get("skip_run_ids", []): continue
     d0, d1 = dist.get((r["id"], 0), 1e18), dist.get((r["id"], 1), 1e18)
-    if d0 >= 1e17 and d1 >= 1e17: rep.append((r["id"], "không nối được tới đầu cuối")); continue
-    end = 0 if d0 <= d1 else 1; clear = isterm(r["e0"] if end == 0 else r["e1"])
+    forced = C.get("anchor_end", {}).get(str(r["id"]))   # chỉ định tay đầu neo (đầu hở không có hàng xóm) cho tuyến không nối được tới đầu cuối rõ
+    if d0 >= 1e17 and d1 >= 1e17 and forced is None: rep.append((r["id"], "không nối được tới đầu cuối")); continue
+    end = forced if forced is not None else (0 if d0 <= d1 else 1); clear = isterm(r["e0"] if end == 0 else r["e1"])
     ang = math.radians(r["ang"]); u = (math.cos(ang), math.sin(ang)); n = (-u[1], u[0])
     pe = r["p0"] if end == 0 else r["p1"]; po = r["p1"] if end == 0 else r["p0"]
     sg = 1 if (po[0] - pe[0]) * u[0] + (po[1] - pe[1]) * u[1] > 0 else -1
