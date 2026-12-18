@@ -3,7 +3,20 @@
  "pairs": [
   {
    "block": [
-    "Elbow_Square",
+    "Elbow_Square"
+   ],
+   "excel": [
+    "Co vuông"
+   ],
+   "he": [
+    "SEAD",
+    "PAD"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: SEAD và PAD dùng co vuông"
+  },
+  {
+   "block": [
     "Elbow_45",
     "Elbow",
     "Co 90",
@@ -11,13 +24,16 @@
     "Co 45"
    ],
    "excel": [
-    "Co vuông",
+    "Co tròn",
     "Co 90",
     "Co 45",
     "Lượn"
    ],
-   "xac_nhan": false,
-   "ghi_chu": ""
+   "he": [
+    "còn lại (FAD, TEAD, SAD, RAD/FCU...)"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: ngoài SEAD và PAD, co mặc định là co tròn. Dòng Excel đặt tên 'Co vuông' ở hệ khác là lệch quy ước, tô vàng"
   },
   {
    "block": [
@@ -30,7 +46,7 @@
     "Côn FCU"
    ],
    "xac_nhan": false,
-   "ghi_chu": ""
+   "ghi_chu": "Đã gặp trường hợp bản vẽ và Excel khớp số lượng"
   },
   {
    "block": [
@@ -42,12 +58,11 @@
     "bít đầu"
    ],
    "xac_nhan": false,
-   "ghi_chu": ""
+   "ghi_chu": "Dau Cat có thể là đầu cắt chờ, chưa chắc là ống bịt đầu"
   },
   {
    "block": [
     "Tap",
-    "Union",
     "Chan re"
    ],
    "excel": [
@@ -56,7 +71,7 @@
     "Chân rẽ"
    ],
    "xac_nhan": false,
-   "ghi_chu": "Union (mối nối đốt) rất nhiều: loại khỏi so sánh phụ kiện"
+   "ghi_chu": "Union (TDC/C_Union) là mối nối giữa các đốt, không phải phụ kiện: loại khỏi so sánh"
   },
   {
    "block": [
@@ -78,11 +93,10 @@
    ],
    "excel": [
     "Box Hồi",
-    "Box Cấp",
-    "Box MG"
+    "Box Cấp"
    ],
-   "xac_nhan": false,
-   "ghi_chu": ""
+   "xac_nhan": true,
+   "ghi_chu": "Theo người dùng: Box MG (miệng gió) KHÔNG cùng loại box hồi/box cấp"
   },
   {
    "block": [
@@ -96,6 +110,14 @@
    ],
    "xac_nhan": false,
    "ghi_chu": ""
+  },
+  {
+   "block": [],
+   "excel": [
+    "Box MG"
+   ],
+   "xac_nhan": true,
+   "ghi_chu": "Box MG = hộp miệng gió, loại riêng; chưa xác định tên block tương ứng trong bản vẽ (chờ người dùng chỉ), nên chưa so được tự động"
   }
  ]
 }
