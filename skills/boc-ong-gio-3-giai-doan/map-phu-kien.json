@@ -1,0 +1,101 @@
+{
+ "_ghi_chu": "Bảng quy đổi tên block phụ kiện Revit (khớp chứa chuỗi, không phân biệt hoa thường) <-> loại dòng Excel. xac_nhan=false: suy đoán, người dùng chưa xác nhận; kết quả so phụ kiện dựa vào cặp này phải để vàng nếu lệch.",
+ "pairs": [
+  {
+   "block": [
+    "Elbow_Square",
+    "Elbow_45",
+    "Elbow",
+    "Co 90",
+    "Co down 90",
+    "Co 45"
+   ],
+   "excel": [
+    "Co vuông",
+    "Co 90",
+    "Co 45",
+    "Lượn"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  },
+  {
+   "block": [
+    "Transition",
+    "Con giam",
+    "GIAM"
+   ],
+   "excel": [
+    "Giảm",
+    "Côn FCU"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  },
+  {
+   "block": [
+    "Cap_End",
+    "Dau Cat"
+   ],
+   "excel": [
+    "bịt đầu",
+    "bít đầu"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  },
+  {
+   "block": [
+    "Tap",
+    "Union",
+    "Chan re"
+   ],
+   "excel": [
+    "Gót giày",
+    "Nối chân",
+    "Chân rẽ"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": "Union (mối nối đốt) rất nhiều: loại khỏi so sánh phụ kiện"
+  },
+  {
+   "block": [
+    "Tap_Round",
+    "Transition_Round",
+    "VUONG TRON"
+   ],
+   "excel": [
+    "Vuông tròn",
+    "Giảm vuông tròn"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  },
+  {
+   "block": [
+    "BOX HỒI",
+    "BOX CẤP"
+   ],
+   "excel": [
+    "Box Hồi",
+    "Box Cấp",
+    "Box MG"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  },
+  {
+   "block": [
+    "Flexible",
+    "CANVAS",
+    "Ong mem"
+   ],
+   "excel": [
+    "Ống mềm",
+    "Canvas"
+   ],
+   "xac_nhan": false,
+   "ghi_chu": ""
+  }
+ ]
+}
