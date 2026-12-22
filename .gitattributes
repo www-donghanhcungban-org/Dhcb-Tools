@@ -1,2 +1,6 @@
 # Windows source checkout; preserve UTF-8 BOM in PowerShell 5.1 scripts.
 * text=auto eol=crlf
+
+# Công cụ quy trình chạy bằng bash/Python trong WSL: luôn LF, CRLF làm hook hỏng.
+.claude/** text=auto eol=lf
+.xtemplates/** text=auto eol=lf

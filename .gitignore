@@ -25,3 +25,7 @@ out/
 
 # Nhật ký plot của AutoCAD (snapshot plot chạy trong accoreconsole/BatchRunner ghi vào thư mục hiện hành)
 plot.log
+
+# Công cụ quy trình: trạng thái autopilot cục bộ, settings cá nhân
+.autopilot/
+.claude/settings.local.json
