@@ -1,0 +1,10 @@
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>HT2 Phát hành QA929 R7.9</Name>
+    <Assembly>HT2.Issue.R79.2024.dll</Assembly>
+    <AddInId>e9254fb7-8bde-464a-9e82-d2c6f66e90db</AddInId>
+    <FullClassName>HT2.Issue.App</FullClassName>
+    <VendorId>HT2</VendorId>
+    <VendorDescription>HT2 MEP</VendorDescription>
+  </AddIn>
+</RevitAddIns>
